@@ -34,6 +34,11 @@
                     <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                 </div>
                 <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="CNIC" class="form-label fw-semibold"></label>
+                    <input asp-for="CNIC" class="form-control" placeholder="13-digit CNIC number" maxlength="13" inputmode="numeric" pattern="\d{13}" />
+                    <span asp-validation-for="CNIC" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
                     <label asp-for="Project" class="form-label fw-semibold"></label>
                     <select asp-for="Project" class="form-control" id="projectSelect">
                         <option value="">-- Select Project --</option>
