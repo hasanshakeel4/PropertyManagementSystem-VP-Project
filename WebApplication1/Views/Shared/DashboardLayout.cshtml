@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewData["Title"] - Dashboard</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+       body { margin: 0; background: #f1f5f9; height: 100vh; overflow: hidden; }
+html { height: 100%; }
+
+        .dashboard-wrapper {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            transition: width 0.3s ease, min-width 0.3s ease;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+            min-width: 60px;
+        }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px 20px 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .sidebar-brand {
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .sidebar-brand {
+            opacity: 0;
+            width: 0;
+        }
+
+        .lock-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .lock-btn:hover { color: #ffffff; }
+
+        .sidebar-menu {
+            padding: 16px 0;
+            overflow: hidden;
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 20px 4px 20px;
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .menu-label {
+            opacity: 0;
+        }
+
+        .menu-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .menu-item a:hover {
+            color: #ffffff;
+            background: #1e293b;
+            border-left: 3px solid #2563eb;
+        }
+
+        .menu-item a .menu-icon {
+            font-size: 1.1rem;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .menu-item a .menu-text {
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .menu-item a .menu-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        /* MAIN */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 14px 28px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-title {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1.1rem;
+        }
+
+        .page-body {
+            padding: 28px;
+            overflow-y: auto;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+            <span class="sidebar-brand">Bahria Town</span>
+            <button class="lock-btn" id="lockBtn" title="Lock sidebar">📌</button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Main</div>
+            <div class="menu-item">
+                <a asp-controller="Home" asp-action="Index">
+                    <span class="menu-icon">🏠</span>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+            </div>
+            <div class="menu-label">Modules</div>
+            <div class="menu-item">
+                <a asp-controller="Customer" asp-action="Index">
+                    <span class="menu-icon">👤</span>
+                    <span class="menu-text">Customer</span>
+                </a>
+            </div>
+            <div class="menu-item">
+    <a asp-controller="Project" asp-action="Index">
+        <span class="menu-icon">📁</span>
+        <span class="menu-text">Project</span>
+    </a>
+</div>
+<div class="menu-item">
+    <a asp-controller="SubProject" asp-action="Index">
+        <span class="menu-icon">📂</span>
+        <span class="menu-text">Sub Project</span>
+    </a>
+</div>
+<div class="menu-item">
+    <a asp-controller="Property" asp-action="Index">
+        <span class="menu-icon">🏠</span>
+        <span class="menu-text">Properties</span>
+    </a>
+</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <span class="topbar-title">@ViewData["Title"]</span>
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#38bdf8);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;">
+                            @User.Identity?.Name?.Substring(0, 1).ToUpper()
+                    </div>
+                    <span style="font-size:0.9rem;color:#0f172a;font-weight:600;">@User.Identity?.Name</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                </form>
+            </div>
+        </div>
+        <div class="page-body">
+                @RenderBody()
+        </div>
+    </div>
+
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const lockBtn = document.getElementById('lockBtn');
+    let isLocked = localStorage.getItem('sidebarLocked') === 'true';
+
+    // Apply saved state
+    if (!isLocked) {
+        sidebar.classList.add('collapsed');
+        lockBtn.textContent = '📌';
+    } else {
+        lockBtn.textContent = '🔒';
+    }
+
+    // Hover behavior
+    sidebar.addEventListener('mouseenter', () => {
+        if (!isLocked) sidebar.classList.remove('collapsed');
+    });
+
+    sidebar.addEventListener('mouseleave', () => {
+        if (!isLocked) sidebar.classList.add('collapsed');
+    });
+
+    // Lock button
+    lockBtn.addEventListener('click', () => {
+        isLocked = !isLocked;
+        localStorage.setItem('sidebarLocked', isLocked);
+        lockBtn.textContent = isLocked ? '🔒' : '📌';
+        if (!isLocked) sidebar.classList.add('collapsed');
+    });
+</script>
+</body>
+</html>

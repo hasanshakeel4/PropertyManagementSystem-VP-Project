@@ -1,0 +1,72 @@
+﻿@model List<WebApplication1.Models.Property>
+@{
+    var customer = ViewBag.Customer as WebApplication1.Models.Customer;
+    bool projectFound = ViewBag.ProjectFound is bool b && b;
+}
+
+<div class="p-1">
+    <h6 class="fw-bold mb-1">Matching properties for @customer?.Name</h6>
+
+
+    @if (!projectFound)
+    {
+            <div class="alert alert-warning border-0 small" style="border-radius: 10px;">
+                No project named "@customer?.Project" exists in the Project module. Add it there first, or correct the customer's Project field.
+            </div>
+    }
+    else if (!Model.Any())
+    {
+            <div class="alert alert-light border small" style="border-radius: 10px;">
+                No vacant property currently matches this customer's Project / Sub Project / Size. Add a matching property in the Property module, or update the customer's details.
+            </div>
+    }
+    else
+    {
+                <div class="d-none d-lg-block table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Plot No.</th>
+                    <th>Project</th>
+                    <th>Sub Project</th>
+                    <th>Street / Block</th>
+                    <th>Size</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                    @foreach (var property in Model)
+                    {
+                        <tr>
+                            <td>@property.PlotNumber</td>
+                            <td>@property.Project?.ProjectName</td>
+                            <td>@(property.SubProject?.SubProjectName ?? "—")</td>
+                            <td>@property.Street, Block @property.Block</td>
+                            <td>@property.Size</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-primary btn-sm allot-btn" data-property-id="@property.Id">
+                                    Allot
+                                </button>
+                            </td>
+                        </tr>
+                    }
+            </tbody>
+        </table>
+    </div>
+
+            <div class="d-lg-none">
+            @foreach (var property1 in Model)
+            {
+                        <div class="card border-0 shadow-sm mb-2" style="border-radius: 10px;">
+                            <div class="card-body py-3">
+                                <h6 class="mb-1 fw-bold" style="color:#0f172a;">Plot @property1.PlotNumber</h6>
+                                <p class="small text-muted mb-2">@property1.Street, Block @property1.Block · @property1.Size</p>
+                                <button type="button" class="btn btn-primary btn-sm w-100 allot-btn" data-property-id="@property1.Id">
+                                    Allot this property
+                                </button>
+                            </div>
+                        </div>
+            }
+            </div>
+    }
+</div>

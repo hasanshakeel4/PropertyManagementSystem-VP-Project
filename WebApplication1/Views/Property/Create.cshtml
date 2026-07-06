@@ -1,0 +1,153 @@
+﻿@model WebApplication1.Models.Property
+@{
+    ViewData["Title"] = "Add Property";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-2 p-md-3">
+        <h6 class="mb-2" style="color: #0f172a; font-weight: 700;">Add New Property</h6>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-1 small"></div>
+
+            <div class="row g-1 mb-1">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="ProjectId" class="form-label small fw-semibold mb-0">Project</label>
+                    <select asp-for="ProjectId" class="form-control form-control-sm" id="projectSelect">
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in ViewBag.Projects)
+                        {
+                                <option value="@project.Id">@project.ProjectName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ProjectId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="SubProjectId" class="form-label small fw-semibold mb-0">Sub Project</label>
+                    <select asp-for="SubProjectId" class="form-control form-control-sm" id="subProjectSelect">
+                        <option value="">-- Select Project first --</option>
+                    </select>
+                    <span asp-validation-for="SubProjectId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="PlotNumber" class="form-label small fw-semibold mb-0"></label>
+                    <input asp-for="PlotNumber" class="form-control form-control-sm" placeholder="Enter plot number" />
+                    <span asp-validation-for="PlotNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Street" class="form-label small fw-semibold mb-0"></label>
+                    <input asp-for="Street" class="form-control form-control-sm" placeholder="Enter street" />
+                    <span asp-validation-for="Street" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Block" class="form-label small fw-semibold mb-0"></label>
+                    <input asp-for="Block" class="form-control form-control-sm" placeholder="Enter block" />
+                    <span asp-validation-for="Block" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="PlotType" class="form-label small fw-semibold mb-0"></label>
+                    <select asp-for="PlotType" class="form-control form-control-sm">
+                        <option value="">-- Select Plot Type --</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Commercial">Commercial</option>
+                    </select>
+                    <span asp-validation-for="PlotType" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="PropertyType" class="form-label small fw-semibold mb-0"></label>
+                    <select asp-for="PropertyType" class="form-control form-control-sm">
+                        <option value="">-- Select Property Type --</option>
+                        <option value="Plot">Plot</option>
+                        <option value="House">House</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Shop">Shop</option>
+                        <option value="Office">Office</option>
+                    </select>
+                    <span asp-validation-for="PropertyType" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Size" class="form-label small fw-semibold mb-0"></label>
+                    <select asp-for="Size" class="form-control form-control-sm">
+                        <option value="">-- Select Size --</option>
+                        <option value="5 Marla">5 Marla</option>
+                        <option value="10 Marla">10 Marla</option>
+                        <option value="1 Kanal">1 Kanal</option>
+                        <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                    <span asp-validation-for="Size" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Status" class="form-label small fw-semibold mb-0"></label>
+                    <select asp-for="Status" class="form-control form-control-sm">
+                        <option value="Vacant">Vacant</option>
+                        <option value="Allotted">Allotted</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Dealer" class="form-label small fw-semibold mb-0"></label>
+                    <input asp-for="Dealer" class="form-control form-control-sm" placeholder="Enter dealer name" />
+                    <span asp-validation-for="Dealer" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="AdditionalInfo" class="form-label small fw-semibold mb-0"></label>
+                    <textarea asp-for="AdditionalInfo" class="form-control form-control-sm" rows="1" placeholder="Any extra details..."></textarea>
+                    <span asp-validation-for="AdditionalInfo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <button type="submit" class="btn btn-primary btn-sm px-4" style="border-radius: 10px;">
+                    Save Property
+                </button>
+                <a asp-action="List" class="btn btn-outline-secondary btn-sm px-4" style="border-radius: 10px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            document.getElementById('projectSelect').addEventListener('change', function () {
+                var projectId = this.value;
+                var subSelect = document.getElementById('subProjectSelect');
+                subSelect.innerHTML = '<option value="">Loading...</option>';
+
+                if (!projectId) {
+                    subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                    return;
+                }
+
+                fetch('/SubProject/GetByProject?projectId=' + projectId)
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        if (!data.length) {
+                            subSelect.innerHTML = '<option value="">No sub projects for this project</option>';
+                            return;
+                        }
+                        var html = '<option value="">-- Select Sub Project --</option>';
+                        data.forEach(function (sp) {
+                            html += '<option value="' + sp.id + '">' + sp.subProjectName + '</option>';
+                        });
+                        subSelect.innerHTML = html;
+                    })
+                    .catch(function () {
+                        subSelect.innerHTML = '<option value="">Could not load sub projects</option>';
+                    });
+            });
+        </script>
+}

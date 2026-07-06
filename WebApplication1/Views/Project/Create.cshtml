@@ -1,0 +1,30 @@
+﻿@model WebApplication1.Models.Project
+@{
+    ViewData["Title"] = "Add Project";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Add New Project</h4>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+
+            <div class="mb-3">
+                <label asp-for="ProjectName" class="form-label fw-semibold"></label>
+                <input asp-for="ProjectName" class="form-control" placeholder="Enter Project Name" />
+                <span asp-validation-for="ProjectName" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">
+                Save Project
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

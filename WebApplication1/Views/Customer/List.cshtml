@@ -1,0 +1,126 @@
+@model IEnumerable<WebApplication1.Models.Customer>
+@{
+    ViewData["Title"] = "All Customers";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h4 class="mb-0" style="color: #0f172a; font-weight: 700;">All Customers</h4>
+            <a asp-controller="Customer" asp-action="Create" class="btn btn-primary px-3 px-md-4 btn-sm-auto" style="border-radius: 10px;">
+                Add Customer
+            </a>
+        </div>
+
+        <div class="mb-3">
+    <input type="text" id="customerSearch" class="form-control" placeholder="Search..." />
+</div>
+
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">No customers found. <a asp-controller="Customer" asp-action="Create">Add your first customer</a>.</p>
+        }
+        else
+        {
+            
+                var allottedIds = ViewBag.AllottedCustomerIds as HashSet<int>;
+            
+
+            <div class="d-none d-lg-block table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>BT No</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Project</th>
+                            <th>Sub Project</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var customer in Model)
+                        {
+                            bool isAllotted = allottedIds != null && allottedIds.Contains(customer.Id);
+                           <tr class="customer-row" data-search="@($"{customer.BtNo} {customer.Name} {customer.PhoneNumber} {customer.Project} {customer.SubProject}".ToLower())">
+                                <td>@customer.BtNo</td>
+                                <td>@customer.Name</td>
+                                <td>@customer.PhoneNumber</td>
+                                <td>@customer.Project</td>
+                                <td>@customer.SubProject</td>
+                                <td>
+                                    <span class="badge" style="background-color: @(isAllotted ? "#dcfce7" : "#fef9c3"); color: @(isAllotted ? "#166534" : "#854d0e"); font-weight: 600;">
+                                        @(isAllotted ? "Allotted" : "Vacant")
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Edit" asp-route-id="@customer.Id" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@customer.Id" class="btn btn-sm btn-outline-danger ms-1" style="border-radius: 8px;">
+                                        Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-lg-none">
+                @foreach (var customer in Model)
+                {
+                    bool isAllotted = allottedIds != null && allottedIds.Contains(customer.Id);
+            <div class="card border-0 shadow-sm mb-3 customer-row" data-search="@($"{customer.BtNo} {customer.Name} {customer.PhoneNumber} {customer.Project} {customer.SubProject}".ToLower())" style="border-radius: 12px;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h6 class="mb-1 fw-bold" style="color: #0f172a;">@customer.Name</h6>
+                                    <span class="badge text-bg-light border">BT @customer.BtNo</span>
+                                </div>
+                                <span class="badge" style="background-color: @(isAllotted ? "#dcfce7" : "#fef9c3"); color: @(isAllotted ? "#166534" : "#854d0e"); font-weight: 600;">
+                                    @(isAllotted ? "Allotted" : "Vacant")
+                                </span>
+                            </div>
+
+                            <div class="row g-2 small mb-3">
+                                <div class="col-6">
+                                    <span class="text-muted">Phone:</span>
+                                    <span class="d-block">@customer.PhoneNumber</span>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted">Project:</span>
+                                    <span class="d-block">@customer.Project</span>
+                                </div>
+                                <div class="col-12">
+                                    <span class="text-muted">Sub Project:</span>
+                                    <span class="d-block">@customer.SubProject</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Edit" asp-route-id="@customer.Id" class="btn btn-sm btn-outline-primary flex-fill" style="border-radius: 8px;">
+                                    Edit
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@customer.Id" class="btn btn-sm btn-outline-danger flex-fill" style="border-radius: 8px;">
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+<script>
+    document.getElementById('customerSearch').addEventListener('input', function () {
+        var query = this.value.trim().toLowerCase();
+        document.querySelectorAll('.customer-row').forEach(function (row) {
+            var haystack = row.getAttribute('data-search') || '';
+            row.style.display = haystack.includes(query) ? '' : 'none';
+        });
+    });
+</script>

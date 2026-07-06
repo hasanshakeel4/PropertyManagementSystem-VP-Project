@@ -1,0 +1,110 @@
+﻿@model WebApplication1.Models.Customer
+@{
+    ViewData["Title"] = "Add Customer";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+    ViewBag.ActiveTab = "";
+}
+
+
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Add New Customer</h4>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="BtNo" class="form-label fw-semibold"></label>
+                    <input asp-for="BtNo" class="form-control" placeholder="Enter BT No" />
+                    <span asp-validation-for="BtNo" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter full name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" placeholder="Enter email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="11-digit phone number" maxlength="11" inputmode="numeric" pattern="\d{11}" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Project" class="form-label fw-semibold"></label>
+                    <select asp-for="Project" class="form-control" id="projectSelect">
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in ViewBag.Projects)
+                        {
+                                <option value="@project.ProjectName" data-id="@project.Id">@project.ProjectName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Project" class="text-danger"></span>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="SubProject" class="form-label fw-semibold"></label>
+                    <select asp-for="SubProject" class="form-control" id="subProjectSelect">
+                        <option value="">-- Select Project first --</option>
+                    </select>
+                    <span asp-validation-for="SubProject" class="text-danger"></span>
+                </div>
+                 <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Size" class="form-label fw-semibold"></label>
+                    <select asp-for="Size" class="form-control">
+                    <option value="">-- Select Size --</option>
+                    <option value="5 Marla">5 Marla</option>
+                    <option value="10 Marla">10 Marla</option>
+                    <option value="1 Kanal">1 Kanal</option>
+                    <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                    <span asp-validation-for="Size" class="text-danger"></span>
+                    </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">
+                    Save Customer
+                </button>
+                <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            document.getElementById('projectSelect').addEventListener('change', function () {
+                var selectedOption = this.options[this.selectedIndex];
+                var projectId = selectedOption.getAttribute('data-id');
+                var subSelect = document.getElementById('subProjectSelect');
+
+                subSelect.innerHTML = '<option value="">Loading...</option>';
+
+                if (!projectId) {
+                    subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                    return;
+                }
+
+                fetch('/SubProject/GetByProject?projectId=' + projectId)
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        if (!data.length) {
+                            subSelect.innerHTML = '<option value="">No sub projects for this project</option>';
+                            return;
+                        }
+                        var html = '<option value="">-- Select Sub Project --</option>';
+                        data.forEach(function (sp) {
+                            html += '<option value="' + sp.subProjectName + '">' + sp.subProjectName + '</option>';
+                        });
+                        subSelect.innerHTML = html;
+                    })
+                    .catch(function () {
+                        subSelect.innerHTML = '<option value="">Could not load sub projects</option>';
+                    });
+            });
+        </script>
+}

@@ -1,0 +1,45 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace WebApplication1.Models
+{
+    public class Customer
+    {
+        public int Id { get; set; }
+
+        [Required]
+        [Display(Name = "BT No")]
+        [Range(1, int.MaxValue, ErrorMessage = "BT No must be a positive number.")]
+        public int BtNo { get; set; }
+
+        [Required]
+        [Display(Name = "Full Name")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Full Name must be between 2 and 50 characters.")]
+        public string Name { get; set; }
+
+        [Required]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        [Display(Name = "Email")]
+        public string Email { get; set; }
+
+        [Required]
+        [Display(Name = "Phone Number")]
+        [RegularExpression(@"^\d{11}$", ErrorMessage = "Phone number must be exactly 11 digits.")]
+        public string PhoneNumber { get; set; }
+
+        [Required]
+        [Display(Name = "Project")]
+        public string Project { get; set; }
+
+        [Required]
+        [Display(Name = "Sub Project")]
+        [StringLength(50, MinimumLength = 1, ErrorMessage = "Sub Project must be between 1 and 50 characters.")]
+        public string SubProject { get; set; }
+
+        [Required]
+        [Display(Name = "Size")]
+        [StringLength(50, ErrorMessage = "Size must be under 50 characters.")]
+        public string Size { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+    }
+}

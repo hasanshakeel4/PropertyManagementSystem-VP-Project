@@ -1,0 +1,268 @@
+@model WebApplication1.Models.Customer
+@{
+    ViewData["Title"] = "Customer Workspace";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="workspace-topbar mb-4">
+    <button type="button" class="workspace-tab active" data-tab="info">Customer Info</button>
+    <button type="button" class="workspace-tab" data-tab="allotments">Allotments</button>
+    <button type="button" class="workspace-tab" data-tab="possessions">Possessions</button>
+    <button type="button" class="workspace-tab" data-tab="transfers">Transfers</button>
+</div>
+
+<div id="tab-info" class="workspace-pane">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4">
+            <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Edit Customer</h4>
+
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="CreatedAt" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="BtNo" class="form-label fw-semibold"></label>
+                        <input asp-for="BtNo" class="form-control" placeholder="Enter BT No" />
+                        <span asp-validation-for="BtNo" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control" placeholder="Enter full name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="Enter email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="11-digit phone number" maxlength="11" inputmode="numeric" pattern="\d{11}" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="Project" class="form-label fw-semibold"></label>
+                        <select asp-for="Project" class="form-control" id="projectSelect">
+                            <option value="">-- Select Project --</option>
+                            @foreach (var project in ViewBag.Projects)
+                            {
+                                    <option value="@project.ProjectName" data-id="@project.Id">@project.ProjectName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Project" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <label asp-for="SubProject" class="form-label fw-semibold"></label>
+                        <select asp-for="SubProject" class="form-control" id="subProjectSelect">
+                            <option value="@Model.SubProject">@Model.SubProject</option>
+                        </select>
+                        <span asp-validation-for="SubProject" class="text-danger"></span>
+                    </div>
+
+                 <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Size" class="form-label fw-semibold"></label>
+                    <select asp-for="Size" class="form-control">
+                        <option value="">-- Select Size --</option>
+                        <option value="5 Marla">5 Marla</option>
+                        <option value="10 Marla">10 Marla</option>
+                        <option value="1 Kanal">1 Kanal</option>
+                        <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                    <span asp-validation-for="Size" class="text-danger"></span>
+                </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">
+                        Update Customer
+                    </button>
+                    <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">
+                        Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="tab-allotments" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4" id="allotmentContent">
+            <p class="text-muted small mb-0">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div id="tab-possessions" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4 text-center text-muted">
+            <p class="mb-0">Possessions module coming soon.</p>
+        </div>
+    </div>
+</div>
+
+<div id="tab-transfers" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4 text-center text-muted">
+            <p class="mb-0">Transfers module coming soon.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .workspace-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .workspace-tab {
+        padding: 8px 18px;
+        border-radius: 8px;
+        border: none;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.9rem;
+        background: #f1f5f9;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+        flex: 0 0 auto;
+        cursor: pointer;
+    }
+    .workspace-tab:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .workspace-tab.active {
+        background: #2563eb;
+        color: white;
+    }
+    @@media (max-width: 576px) {
+        .workspace-tab {
+            padding: 7px 14px;
+            font-size: 0.82rem;
+        }
+    }
+</style>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    @Html.AntiForgeryToken()
+        <script>
+            var currentCustomerId = @Model.Id;
+            var currentSubProject = @Html.Raw(Json.Serialize(Model.SubProject));
+
+            function loadSubProjects(projectId, selectAfterLoad) {
+                var subSelect = document.getElementById('subProjectSelect');
+                subSelect.innerHTML = '<option value="">Loading...</option>';
+
+                if (!projectId) {
+                    subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                    return;
+                }
+
+                fetch('/SubProject/GetByProject?projectId=' + projectId)
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        var html = '<option value="">-- Select Sub Project --</option>';
+                        var found = false;
+                        data.forEach(function (sp) {
+                            var isSelected = (sp.subProjectName === selectAfterLoad);
+                            if (isSelected) found = true;
+                            html += '<option value="' + sp.subProjectName + '"' + (isSelected ? ' selected' : '') + '>' + sp.subProjectName + '</option>';
+                        });
+                        if (!data.length) {
+                            html = '<option value="">No sub projects for this project</option>';
+                        } else if (selectAfterLoad && !found) {
+                            html += '<option value="' + selectAfterLoad + '" selected>' + selectAfterLoad + ' (existing)</option>';
+                        }
+                        subSelect.innerHTML = html;
+                    })
+                    .catch(function () {
+                        subSelect.innerHTML = '<option value="">Could not load sub projects</option>';
+                    });
+            }
+
+            document.getElementById('projectSelect').addEventListener('change', function () {
+                var selectedOption = this.options[this.selectedIndex];
+                var projectId = selectedOption.getAttribute('data-id');
+                loadSubProjects(projectId, null);
+            });
+
+            (function () {
+                var projectSelect = document.getElementById('projectSelect');
+                var selectedOption = projectSelect.options[projectSelect.selectedIndex];
+                var projectId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+                loadSubProjects(projectId, currentSubProject);
+            })();
+
+            var tabs = document.querySelectorAll('.workspace-tab');
+            var panes = document.querySelectorAll('.workspace-pane');
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (t) { t.classList.remove('active'); });
+                    panes.forEach(function (p) { p.classList.add('d-none'); });
+
+                    this.classList.add('active');
+                    var paneId = 'tab-' + this.getAttribute('data-tab');
+                    document.getElementById(paneId).classList.remove('d-none');
+
+                    if (this.getAttribute('data-tab') === 'allotments') {
+                        loadAllotmentTab();
+                    }
+                });
+            });
+
+            function loadAllotmentTab() {
+                var content = document.getElementById('allotmentContent');
+                content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
+
+                fetch('/Customer/AllotmentTab?customerId=' + currentCustomerId)
+                    .then(function (response) { return response.text(); })
+                    .then(function (html) {
+                        content.innerHTML = html;
+                        attachAllotButtons();
+                    })
+                    .catch(function () {
+                        content.innerHTML = '<p class="text-danger small mb-0">Could not load allotment info.</p>';
+                    });
+            }
+
+            function attachAllotButtons() {
+                document.querySelectorAll('.allot-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        if (!confirm('Allot this property to this customer?')) return;
+
+                        var propertyId = this.getAttribute('data-property-id');
+                        var formData = new FormData();
+                        formData.append('customerId', currentCustomerId);
+                        formData.append('propertyId', propertyId);
+
+                        var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                        if (tokenInput) {
+                            formData.append('__RequestVerificationToken', tokenInput.value);
+                        }
+
+                        fetch('/Customer/Allot', {
+                            method: 'POST',
+                            body: formData
+                        })
+                            .then(function () { loadAllotmentTab(); })
+                            .catch(function () {
+                                alert('Could not allot this property. Please try again.');
+                            });
+                    });
+                });
+            }
+        </script>
+}

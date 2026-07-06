@@ -1,0 +1,49 @@
+﻿@model WebApplication1.Models.SubProject
+@{
+    ViewData["Title"] = "Edit Sub Project";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Edit Sub Project</h4>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label asp-for="ProjectId" class="form-label fw-semibold">Project</label>
+                    <select asp-for="ProjectId" class="form-control">
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in ViewBag.Projects)
+                        {
+                                <option value="@project.Id">@project.ProjectName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ProjectId" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label asp-for="SubProjectName" class="form-label fw-semibold"></label>
+                    <input asp-for="SubProjectName" class="form-control" placeholder="Enter Sub Project Name" />
+                    <span asp-validation-for="SubProjectName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">
+                    Update Sub Project
+                </button>
+                <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

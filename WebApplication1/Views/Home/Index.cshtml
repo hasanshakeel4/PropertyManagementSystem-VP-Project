@@ -1,0 +1,100 @@
+﻿@model IndexViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<section class="landing-hero text-white rounded-3 p-3 p-md-4 mb-3">
+    <div class="row align-items-center">
+        <div class="col-12 col-lg-8">
+            <p class="text-uppercase small mb-1 opacity-75">Welcome back</p>
+            <h1 class="h2 fw-bold mb-1">Hello, @Model.FullName!</h1>
+            <p class="mb-0 small opacity-90">
+                Signed in as <strong>@Model.Email</strong>
+            </p>
+        </div>
+        <div class="col-12 col-lg-4 mt-2 mt-lg-0 text-lg-end">
+            <span class="badge bg-light text-dark px-3 py-2">
+                @Model.LoginTime.ToString("dddd, MMM dd · hh:mm tt")
+            </span>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-12 col-md-4">
+        <a asp-controller="Customer" asp-action="List" class="text-decoration-none stat-link">
+            <div class="card h-100 shadow-sm border-0 stat-card">
+                <div class="card-body d-flex align-items-center gap-3 py-4">
+                    <div class="stat-icon" style="background: linear-gradient(135deg,#2563eb,#38bdf8);">👤</div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-0">Total Customers</p>
+                        <h2 class="mb-0 fw-bold" style="color:#0f172a;">@Model.TotalCustomers</h2>
+                    </div>
+                    <span class="stat-arrow">→</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a asp-controller="Project" asp-action="List" class="text-decoration-none stat-link">
+            <div class="card h-100 shadow-sm border-0 stat-card">
+                <div class="card-body d-flex align-items-center gap-3 py-4">
+                    <div class="stat-icon" style="background: linear-gradient(135deg,#16a34a,#4ade80);">📁</div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-0">Total Projects</p>
+                        <h2 class="mb-0 fw-bold" style="color:#0f172a;">@Model.TotalProjects</h2>
+                    </div>
+                    <span class="stat-arrow">→</span>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a asp-controller="SubProject" asp-action="List" class="text-decoration-none stat-link">
+            <div class="card h-100 shadow-sm border-0 stat-card">
+                <div class="card-body d-flex align-items-center gap-3 py-4">
+                    <div class="stat-icon" style="background: linear-gradient(135deg,#d97706,#fbbf24);">📂</div>
+                    <div class="flex-grow-1">
+                        <p class="text-muted small mb-0">Total Sub Projects</p>
+                        <h2 class="mb-0 fw-bold" style="color:#0f172a;">@Model.TotalSubProjects</h2>
+                    </div>
+                    <span class="stat-arrow">→</span>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        border-radius: 14px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        border: 1px solid #eef1f6 !important;
+    }
+    .stat-link:hover .stat-card {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10) !important;
+        border-color: #dbe3f0 !important;
+    }
+    .stat-icon {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: white;
+    }
+    .stat-arrow {
+        color: #cbd5e1;
+        font-size: 1.2rem;
+        transition: color 0.18s ease, transform 0.18s ease;
+    }
+    .stat-link:hover .stat-arrow {
+        color: #2563eb;
+        transform: translateX(3px);
+    }
+</style>

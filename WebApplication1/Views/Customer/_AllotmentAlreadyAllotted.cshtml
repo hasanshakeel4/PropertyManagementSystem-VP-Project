@@ -1,0 +1,31 @@
+﻿@model WebApplication1.Models.Allotment
+
+<div class="p-1">
+    <div class="alert alert-success border-0" style="border-radius: 10px;">
+        <strong>This customer already has an allotted property.</strong>
+    </div>
+
+    <div class="card bg-light border-0">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 col-md-3">Project</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Project?.ProjectName</dd>
+
+                <dt class="col-sm-4 col-md-3">Sub Project</dt>
+                <dd class="col-sm-8 col-md-9">@(Model.Property?.SubProject?.SubProjectName ?? "—")</dd>
+
+                <dt class="col-sm-4 col-md-3">Plot Number</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.PlotNumber</dd>
+
+                <dt class="col-sm-4 col-md-3">Street / Block</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Street, Block @Model.Property?.Block</dd>
+
+                <dt class="col-sm-4 col-md-3">Size</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Size</dd>
+
+                <dt class="col-sm-4 col-md-3">Allotment Date</dt>
+                <dd class="col-sm-8 col-md-9">@Model.AllotmentDate.ToString("dd MMM yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+</div>
