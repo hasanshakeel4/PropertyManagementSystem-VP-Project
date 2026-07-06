@@ -32,6 +32,10 @@ namespace WebApplication1.Controllers
         public IActionResult Create()
         {
             ViewBag.Projects = _context.Projects.OrderBy(p => p.ProjectName).ToList();
+            ViewBag.Dealers = _context.Dealers
+                .OrderBy(d => d.Name == "Bahria Town" ? 0 : 1)
+                .ThenBy(d => d.Name)
+                .ToList();
             return View();
         }
 
@@ -47,6 +51,10 @@ namespace WebApplication1.Controllers
             }
 
             ViewBag.Projects = _context.Projects.OrderBy(p => p.ProjectName).ToList();
+            ViewBag.Dealers = _context.Dealers
+                .OrderBy(d => d.Name == "Bahria Town" ? 0 : 1)
+                .ThenBy(d => d.Name)
+                .ToList();
             return View(property);
         }
 
@@ -64,6 +72,10 @@ namespace WebApplication1.Controllers
             }
 
             ViewBag.Projects = _context.Projects.OrderBy(p => p.ProjectName).ToList();
+            ViewBag.Dealers = _context.Dealers
+                .OrderBy(d => d.Name == "Bahria Town" ? 0 : 1)
+                .ThenBy(d => d.Name)
+                .ToList();
             return View(property);
         }
 
@@ -97,6 +109,10 @@ namespace WebApplication1.Controllers
             }
 
             ViewBag.Projects = _context.Projects.OrderBy(p => p.ProjectName).ToList();
+            ViewBag.Dealers = _context.Dealers
+                .OrderBy(d => d.Name == "Bahria Town" ? 0 : 1)
+                .ThenBy(d => d.Name)
+                .ToList();
             return View(property);
         }
 

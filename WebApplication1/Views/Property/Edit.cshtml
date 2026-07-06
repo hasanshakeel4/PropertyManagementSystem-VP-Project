@@ -98,7 +98,13 @@
 
                 <div class="col-12 col-sm-6 col-lg-4">
                     <label asp-for="Dealer" class="form-label small fw-semibold mb-0"></label>
-                    <input asp-for="Dealer" class="form-control form-control-sm" placeholder="Enter dealer name" />
+                    <select asp-for="Dealer" class="form-control form-control-sm" id="DealerSelect">
+    <option value="">-- Select Dealer --</option>
+                        @foreach (var dealer in ViewBag.Dealers)
+                        {
+            <option value="@dealer.Name">@dealer.Name</option>
+                        }
+</select>
                     <span asp-validation-for="Dealer" class="text-danger small"></span>
                 </div>
 

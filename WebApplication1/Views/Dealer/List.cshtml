@@ -1,0 +1,64 @@
+﻿@model IEnumerable<WebApplication1.Models.Dealer>
+@{
+    ViewData["Title"] = "All Dealers";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <h4 class="mb-0" style="color: #0f172a; font-weight: 700;">All Dealers</h4>
+            <a asp-controller="Dealer" asp-action="Create" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">
+                Add Dealer
+            </a>
+        </div>
+
+        @if (!Model.Any())
+        {
+                <p class="text-muted mb-0">No dealers found. <a asp-controller="Dealer" asp-action="Create">Add your first dealer</a>.</p>
+        }
+        else
+        {
+                <div class="d-none d-lg-block table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var dealer in Model)
+                        {
+                                    <tr>
+                                        <td>@dealer.Name</td>
+                                        <td>@dealer.PhoneNumber</td>
+                                        <td class="text-end text-nowrap">
+                                            <a asp-action="Edit" asp-route-id="@dealer.Id" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">Edit</a>
+                                            <a asp-action="Delete" asp-route-id="@dealer.Id" class="btn btn-sm btn-outline-danger ms-1" style="border-radius: 8px;">Delete</a>
+                                        </td>
+                                    </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-lg-none">
+                @foreach (var dealer1 in Model)
+                {
+                            <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+                                <div class="card-body">
+                                    <h6 class="mb-1 fw-bold" style="color: #0f172a;">@dealer1.Name</h6>
+                                    <p class="small text-muted mb-2">@dealer1.PhoneNumber</p>
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Edit" asp-route-id="@dealer1.Id" class="btn btn-sm btn-outline-primary flex-fill" style="border-radius: 8px;">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@dealer1.Id" class="btn btn-sm btn-outline-danger flex-fill" style="border-radius: 8px;">Delete</a>
+                                    </div>
+                                </div>
+                            </div>
+                }
+                </div>
+        }
+    </div>
+</div>

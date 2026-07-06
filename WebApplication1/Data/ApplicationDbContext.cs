@@ -21,5 +21,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Allotment> Allotments { get; set; }
 
+    public DbSet<Dealer> Dealers { get; set; }
 
 }
