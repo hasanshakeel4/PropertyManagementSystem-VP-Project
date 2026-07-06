@@ -27,6 +27,11 @@ namespace WebApplication1.Models
         public string PhoneNumber { get; set; }
 
         [Required]
+        [Display(Name = "CNIC")]
+        [RegularExpression(@"^\d{13}$", ErrorMessage = "CNIC must be exactly 13 digits (no dashes).")]
+        public string CNIC { get; set; }
+
+        [Required]
         [Display(Name = "Project")]
         public string Project { get; set; }
 

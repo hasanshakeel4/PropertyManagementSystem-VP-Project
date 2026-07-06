@@ -260,6 +260,10 @@ namespace WebApplication1.Migrations
                     b.Property<int>("BtNo")
                         .HasColumnType("int");
 
+                    b.Property<string>("CNIC")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
