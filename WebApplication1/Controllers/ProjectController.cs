@@ -137,10 +137,41 @@ namespace WebApplication1.Controllers
         public IActionResult DeleteConfirmed(int id)
         {
             var project = _context.Projects.Find(id);
-            if (project != null)
+            if (project == null)
+                return RedirectToAction(nameof(List));
+
+            var blockers = new List<string>();
+
+            int subProjectCount = _context.SubProjects.Count(sp => sp.ProjectId == id);
+            if (subProjectCount > 0) blockers.Add($"{subProjectCount} sub project(s)");
+
+            int propertyCount = _context.Properties.Count(p => p.ProjectId == id);
+            if (propertyCount > 0) blockers.Add($"{propertyCount} property/properties");
+
+            int scheduleCount = _context.PaymentSchedules.Count(s => s.ProjectId == id);
+            if (scheduleCount > 0) blockers.Add($"{scheduleCount} payment schedule(s)");
+
+            int customerCount = _context.Customers.Count(c => c.Project == project.ProjectName);
+            if (customerCount > 0) blockers.Add($"{customerCount} customer(s)");
+
+            if (blockers.Count > 0)
+            {
+                TempData["ProjectError"] =
+                    $"\"{project.ProjectName}\" can't be deleted because it is still used by " +
+                    string.Join(", ", blockers) +
+                    ". Remove or reassign those first, then delete the project.";
+                return RedirectToAction(nameof(List));
+            }
+
+            try
             {
                 _context.Projects.Remove(project);
                 _context.SaveChanges();
+                TempData["ProjectMessage"] = $"Project \"{project.ProjectName}\" was deleted.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["ProjectError"] = $"\"{project.ProjectName}\" couldn't be deleted because other records still depend on it.";
             }
 
             return RedirectToAction(nameof(List));

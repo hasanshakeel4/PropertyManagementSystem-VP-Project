@@ -8,4 +8,7 @@ public class IndexViewModel
     public int TotalCustomers { get; set; }
     public int TotalProjects { get; set; }
     public int TotalSubProjects { get; set; }
+
+    public int TotalProperties { get; set; }
+
 }

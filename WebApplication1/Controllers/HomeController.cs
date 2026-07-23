@@ -35,7 +35,9 @@ namespace WebApplication1.Controllers
                 LoginTime = DateTime.Now,
                 TotalCustomers = _context.Customers.Count(),
                 TotalProjects = _context.Projects.Count(),
-                TotalSubProjects = _context.SubProjects.Count()
+                TotalSubProjects = _context.SubProjects.Count(),
+                TotalProperties = _context.Properties.Count()
+
             };
 
             return View(model);

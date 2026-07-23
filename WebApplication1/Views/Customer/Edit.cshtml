@@ -1,14 +1,42 @@
-@model WebApplication1.Models.Customer
+﻿@model WebApplication1.Models.Customer
 @{
     ViewData["Title"] = "Customer Workspace";
     Layout = "~/Views/Shared/DashboardLayout.cshtml";
+
+    // Workflow sequence state: Payment -> NDC -> Allotment -> Possession.
+    bool paymentComplete = ViewBag.PaymentComplete is bool vpc && vpc;
+    bool ndcApplied = ViewBag.NdcApplied is bool vna && vna;
+    bool allotted = ViewBag.Allotted is bool val && val;
+    bool possessed = ViewBag.Possessed is bool vpo && vpo;
+
+    // A stage is locked until the previous stage is complete
+    // (an already-completed stage stays unlocked so it can be reviewed).
+    bool ndcLocked = !(paymentComplete || ndcApplied);
+    bool allotLocked = !(ndcApplied || allotted);
+    bool possessLocked = !(allotted || possessed);
+    bool transferLocked = !allotted;
 }
 
 <div class="workspace-topbar mb-4">
     <button type="button" class="workspace-tab active" data-tab="info">Customer Info</button>
-    <button type="button" class="workspace-tab" data-tab="allotments">Allotments</button>
-    <button type="button" class="workspace-tab" data-tab="possessions">Possessions</button>
-    <button type="button" class="workspace-tab" data-tab="transfers">Transfers</button>
+    <button type="button" class="workspace-tab" data-tab="paymentinfo">Payment Info</button>
+    <button type="button" class="workspace-tab @(ndcLocked ? "locked" : "")" data-tab="ndc" data-gate="ndc"
+            title="@(ndcLocked ? "Clear all payments before applying NDC" : "")">
+        NDC <span class="lock-ico" style="@(ndcLocked ? "" : "display:none;")"></span>
+    </button>
+    <button type="button" class="workspace-tab @(allotLocked ? "locked" : "")" data-tab="allotments" data-gate="allotments"
+            title="@(allotLocked ? "Apply an NDC before allotting a property" : "")">
+        Allotments <span class="lock-ico" style="@(allotLocked ? "" : "display:none;")"></span>
+    </button>
+    <button type="button" class="workspace-tab @(possessLocked ? "locked" : "")" data-tab="possessions" data-gate="possessions"
+            title="@(possessLocked ? "Allot a property before giving possession" : "")">
+        Possessions <span class="lock-ico" style="@(possessLocked ? "" : "display:none;")"></span>
+    </button>
+    <button type="button" class="workspace-tab @(transferLocked ? "locked" : "")" data-tab="transfers" data-gate="transfers"
+            title="@(transferLocked ? "Allot a property before recording a transfer" : "")">
+        Transfers <span class="lock-ico" style="@(transferLocked ? "" : "display:none;")"></span>
+    </button>
+    <button type="button" class="workspace-tab" data-tab="history">History</button>
 </div>
 
 <div id="tab-info" class="workspace-pane">
@@ -24,8 +52,7 @@
                 <div class="row g-3 mb-3">
                     <div class="col-12 col-sm-6 col-lg-4">
                         <label asp-for="BtNo" class="form-label fw-semibold"></label>
-                        <input asp-for="BtNo" class="form-control" placeholder="Enter BT No" />
-                        <span asp-validation-for="BtNo" class="text-danger"></span>
+                        <input asp-for="BtNo" class="form-control" readonly style="background-color:#e9ecef;" />
                     </div>
 
                     <div class="col-12 col-sm-6 col-lg-4">
@@ -58,7 +85,7 @@
                             <option value="">-- Select Project --</option>
                             @foreach (var project in ViewBag.Projects)
                             {
-                                    <option value="@project.ProjectName" data-id="@project.Id">@project.ProjectName</option>
+                                            <option value="@project.ProjectName" data-id="@project.Id">@project.ProjectName</option>
                             }
                         </select>
                         <span asp-validation-for="Project" class="text-danger"></span>
@@ -98,6 +125,22 @@
     </div>
 </div>
 
+<div id="tab-paymentinfo" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4" id="paymentInfoContent">
+            <p class="text-muted small mb-0">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div id="tab-ndc" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4" id="ndcContent">
+            <p class="text-muted small mb-0">Loading...</p>
+        </div>
+    </div>
+</div>
+
 <div id="tab-allotments" class="workspace-pane d-none">
     <div class="card border-0 shadow-sm" style="border-radius: 12px;">
         <div class="card-body p-4" id="allotmentContent">
@@ -108,16 +151,118 @@
 
 <div id="tab-possessions" class="workspace-pane d-none">
     <div class="card border-0 shadow-sm" style="border-radius: 12px;">
-        <div class="card-body p-4 text-center text-muted">
-            <p class="mb-0">Possessions module coming soon.</p>
+        <div class="card-body p-4" id="possessionContent">
+            <p class="text-muted small mb-0">Loading...</p>
         </div>
     </div>
 </div>
 
 <div id="tab-transfers" class="workspace-pane d-none">
     <div class="card border-0 shadow-sm" style="border-radius: 12px;">
-        <div class="card-body p-4 text-center text-muted">
-            <p class="mb-0">Transfers module coming soon.</p>
+        <div class="card-body p-4" id="transferContent">
+            <p class="text-muted small mb-0">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div id="tab-history" class="workspace-pane d-none">
+    <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+        <div class="card-body p-4" id="historyContent">
+            <p class="text-muted small mb-0">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius: 12px;">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="payModalTitle">Record Payment</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="payScheduleId" />
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Amount Paid (PKR)</label>
+                        <input type="number" id="payAmount" class="form-control" min="0" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Payment Date</label>
+                        <input type="date" id="payDate" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Bank Name</label>
+                        <select id="payBankName" class="form-control">
+                            <option value="">-- Select Bank --</option>
+                            <option value="HBL">HBL</option>
+                            <option value="UBL">UBL</option>
+                            <option value="MCB">MCB</option>
+                            <option value="Meezan Bank">Meezan Bank</option>
+                            <option value="Allied Bank">Allied Bank</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Transaction ID</label>
+                        <input type="text" id="payTransactionId" class="form-control" placeholder="Enter transaction ID" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Paid By</label>
+                        <select id="payPaidBy" class="form-control">
+                            <option value="">-- Select --</option>
+                            @foreach (var name in (List<string>)ViewBag.StaffNames)
+                            {
+                                <option value="@name">@name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmPayBtn" style="border-radius: 8px;">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="allotmentDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius: 12px;">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="allotmentDetailsModalTitle">Allotment Details</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="allotPropertyId" />
+                <input type="hidden" id="allotAllotmentId" />
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Applied By</label>
+                        <input type="text" id="allotAppliedBy" class="form-control" placeholder="Name of the applicant" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Relation</label>
+                        <input type="text" id="allotRelation" class="form-control" placeholder="e.g. Self, Son, Spouse" />
+                    </div>
+                    <div class="col-12" id="allotAttachmentUploadWrap">
+                        <label class="form-label small fw-semibold">Attachment (CNIC or Picture)</label>
+                        <input type="file" id="allotAttachmentFile" class="form-control" accept="image/*,.pdf" />
+                    </div>
+                    <div class="col-12 d-none" id="allotAttachmentViewWrap">
+                        <label class="form-label small fw-semibold d-block">Attachment</label>
+                        <a href="#" id="allotAttachmentLink" target="_blank">View Attachment</a>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmAllotmentDetailsBtn" style="border-radius: 8px;">Confirm</button>
+            </div>
         </div>
     </div>
 </div>
@@ -152,6 +297,21 @@
         background: #2563eb;
         color: white;
     }
+    .workspace-tab.locked {
+        opacity: 0.5;
+    }
+    .workspace-tab.locked:not(.active) {
+        background: #f1f5f9;
+        color: #94a3b8;
+    }
+    .workspace-tab.locked:hover:not(.active) {
+        background: #e2e8f0;
+        color: #64748b;
+    }
+    .workspace-tab .lock-ico {
+        font-size: 0.72rem;
+        margin-left: 3px;
+    }
     @@media (max-width: 576px) {
         .workspace-tab {
             padding: 7px 14px;
@@ -161,114 +321,558 @@
 </style>
 
 @section Scripts {
-        <partial name="_ValidationScriptsPartial" />
+                <partial name="_ValidationScriptsPartial" />
     @Html.AntiForgeryToken()
-        <script>
-            var currentCustomerId = @Model.Id;
-            var currentSubProject = @Html.Raw(Json.Serialize(Model.SubProject));
+                <script>
+                    var currentCustomerId = @Model.Id;
+                    var currentSubProject = @Html.Raw(Json.Serialize(Model.SubProject));
 
-            function loadSubProjects(projectId, selectAfterLoad) {
-                var subSelect = document.getElementById('subProjectSelect');
-                subSelect.innerHTML = '<option value="">Loading...</option>';
+                    function loadSubProjects(projectId, selectAfterLoad) {
+                        var subSelect = document.getElementById('subProjectSelect');
+                        subSelect.innerHTML = '<option value="">Loading...</option>';
 
-                if (!projectId) {
-                    subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                        if (!projectId) {
+                            subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                            return;
+                        }
+
+                        fetch('/SubProject/GetByProject?projectId=' + projectId)
+                            .then(function (response) { return response.json(); })
+                            .then(function (data) {
+                                var html = '<option value="">-- Select Sub Project --</option>';
+                                var found = false;
+                                data.forEach(function (sp) {
+                                    var isSelected = (sp.subProjectName === selectAfterLoad);
+                                    if (isSelected) found = true;
+                                    html += '<option value="' + sp.subProjectName + '"' + (isSelected ? ' selected' : '') + '>' + sp.subProjectName + '</option>';
+                                });
+                                if (!data.length) {
+                                    html = '<option value="">No sub projects for this project</option>';
+                                } else if (selectAfterLoad && !found) {
+                                    html += '<option value="' + selectAfterLoad + '" selected>' + selectAfterLoad + ' (existing)</option>';
+                                }
+                                subSelect.innerHTML = html;
+                            })
+                            .catch(function () {
+                                subSelect.innerHTML = '<option value="">Could not load sub projects</option>';
+                            });
+                    }
+
+                    document.getElementById('projectSelect').addEventListener('change', function () {
+                        var selectedOption = this.options[this.selectedIndex];
+                        var projectId = selectedOption.getAttribute('data-id');
+                        loadSubProjects(projectId, null);
+                    });
+
+                    (function () {
+                        var projectSelect = document.getElementById('projectSelect');
+                        var selectedOption = projectSelect.options[projectSelect.selectedIndex];
+                        var projectId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+                        loadSubProjects(projectId, currentSubProject);
+                    })();
+
+                    var tabs = document.querySelectorAll('.workspace-tab');
+    var panes = document.querySelectorAll('.workspace-pane');
+
+    function activateTab(tabName) {
+        var targetTab = document.querySelector('.workspace-tab[data-tab="' + tabName + '"]');
+        var targetPane = document.getElementById('tab-' + tabName);
+        if (!targetTab || !targetPane) return;
+
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        panes.forEach(function (p) { p.classList.add('d-none'); });
+
+        targetTab.classList.add('active');
+        targetPane.classList.remove('d-none');
+
+        if (tabName === 'allotments') {
+            loadAllotmentTab();
+        }
+
+        if (tabName === 'paymentinfo') {
+            loadPaymentInfoTab();
+        }
+
+        if (tabName === 'possessions') {
+            loadPossessionTab();
+        }
+
+        if (tabName === 'ndc') {
+            loadNdcTab();
+        }
+   
+
+            if (tabName === 'transfers') {
+                loadTransferTab();
+            }
+
+            if (tabName === 'history') {
+                loadHistoryTab();
+            }
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            activateTab(this.getAttribute('data-tab'));
+        });
+    });
+
+    var initialTab = @Html.Raw(Json.Serialize(Context.Request.Query["tab"].ToString()));
+    if (initialTab) {
+        activateTab(initialTab);
+    }
+
+    // --- Workflow sequence locks -------------------------------------------
+    // Payment cleared -> NDC applied -> Property allotted -> Possession given.
+    // A stage stays locked until its predecessor is complete. The server also
+    // enforces this, so these locks are just a live visual guide.
+    var lockTitles = {
+        ndc: 'Clear all payments before applying NDC',
+        allotments: 'Apply an NDC before allotting a property',
+        possessions: 'Allot a property before giving possession',
+        transfers: 'Allot a property before recording a transfer'
+    };
+
+    function computeLocks(p) {
+        return {
+            ndc: !(p.paymentComplete || p.ndcApplied),
+            allotments: !(p.ndcApplied || p.allotted),
+            possessions: !(p.allotted || p.possessed),
+                    transfers: !p.allotted
+        };
+    }
+
+    function applyLock(gate, locked) {
+        var btn = document.querySelector('.workspace-tab[data-gate="' + gate + '"]');
+        if (!btn) return;
+        btn.classList.toggle('locked', locked);
+        var ico = btn.querySelector('.lock-ico');
+        if (ico) ico.style.display = locked ? '' : 'none';
+        btn.setAttribute('title', locked ? lockTitles[gate] : '');
+    }
+
+    function refreshLocks() {
+        fetch('/Customer/Progress?customerId=' + currentCustomerId)
+            .then(function (r) { return r.json(); })
+            .then(function (p) {
+                var l = computeLocks(p);
+                applyLock('ndc', l.ndc);
+                applyLock('allotments', l.allotments);
+                applyLock('possessions', l.possessions);
+                    applyLock('transfers', l.transfers);
+            })
+            .catch(function () { });
+    }
+
+    // "Go to ..." buttons rendered inside loaded partials switch tabs in-place.
+    document.addEventListener('click', function (e) {
+        var goBtn = e.target.closest ? e.target.closest('.workspace-goto') : null;
+        if (goBtn) {
+            e.preventDefault();
+            activateTab(goBtn.getAttribute('data-goto'));
+        }
+    });
+
+                    function loadAllotmentTab() {
+                        var content = document.getElementById('allotmentContent');
+                        content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
+
+                        fetch('/Customer/AllotmentTab?customerId=' + currentCustomerId)
+                            .then(function (response) { return response.text(); })
+                            .then(function (html) {
+                                content.innerHTML = html;
+                                attachAllotButtons();
+                            })
+                            .catch(function () {
+                                content.innerHTML = '<p class="text-danger small mb-0">Could not load allotment info.</p>';
+                            });
+                    }
+
+        function attachAllotButtons() {
+            document.querySelectorAll('.allot-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var propertyId = this.getAttribute('data-property-id');
+                    openAllotmentDetailsModal('allot', { propertyId: propertyId });
+                });
+            });
+        }
+
+                    function loadPossessionTab() {
+                        var content = document.getElementById('possessionContent');
+                        content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
+
+                        fetch('/Customer/PossessionTab?customerId=' + currentCustomerId)
+                            .then(function (response) { return response.text(); })
+                            .then(function (html) {
+                                content.innerHTML = html;
+                                attachPossessButtons();
+                            })
+                            .catch(function () {
+                                content.innerHTML = '<p class="text-danger small mb-0">Could not load possession info.</p>';
+                            });
+                    }
+
+        function attachPossessButtons() {
+            document.querySelectorAll('.possess-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    openAllotmentDetailsModal('possess', {
+                        allotmentId: btn.getAttribute('data-allotment-id'),
+                        appliedBy: btn.getAttribute('data-applied-by'),
+                        relation: btn.getAttribute('data-relation'),
+                        attachmentPath: btn.getAttribute('data-attachment-path')
+                    });
+                });
+            });
+        }
+
+        var allotmentDetailsModal = new bootstrap.Modal(document.getElementById('allotmentDetailsModal'));
+        var allotmentModalMode = 'allot';
+
+        function openAllotmentDetailsModal(mode, data) {
+            allotmentModalMode = mode;
+
+            var titleEl = document.getElementById('allotmentDetailsModalTitle');
+            var appliedByEl = document.getElementById('allotAppliedBy');
+            var relationEl = document.getElementById('allotRelation');
+            var uploadWrap = document.getElementById('allotAttachmentUploadWrap');
+            var viewWrap = document.getElementById('allotAttachmentViewWrap');
+            var viewLink = document.getElementById('allotAttachmentLink');
+            var confirmBtn = document.getElementById('confirmAllotmentDetailsBtn');
+
+            document.getElementById('allotAttachmentFile').value = '';
+            document.getElementById('allotPropertyId').value = '';
+            document.getElementById('allotAllotmentId').value = '';
+
+            if (mode === 'allot') {
+                titleEl.textContent = 'Allotment Details';
+                confirmBtn.textContent = 'Confirm Allotment';
+                document.getElementById('allotPropertyId').value = data.propertyId;
+
+                appliedByEl.value = '';
+                appliedByEl.readOnly = false;
+                relationEl.value = '';
+                relationEl.readOnly = false;
+
+                uploadWrap.classList.remove('d-none');
+                viewWrap.classList.add('d-none');
+            } else {
+                titleEl.textContent = 'Confirm Possession — Allotment Details';
+                confirmBtn.textContent = 'Confirm & Give Possession';
+                document.getElementById('allotAllotmentId').value = data.allotmentId;
+
+                appliedByEl.value = data.appliedBy || '';
+                appliedByEl.readOnly = true;
+                relationEl.value = data.relation || '';
+                relationEl.readOnly = true;
+
+                uploadWrap.classList.add('d-none');
+                if (data.attachmentPath) {
+                    viewLink.href = data.attachmentPath;
+                    viewWrap.classList.remove('d-none');
+                } else {
+                    viewWrap.classList.add('d-none');
+                }
+            }
+
+            allotmentDetailsModal.show();
+        }
+
+        document.getElementById('confirmAllotmentDetailsBtn').addEventListener('click', function () {
+            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+
+            if (allotmentModalMode === 'allot') {
+                var appliedBy = document.getElementById('allotAppliedBy').value.trim();
+                var relation = document.getElementById('allotRelation').value.trim();
+
+                if (!appliedBy || !relation) {
+                    alert('Please fill in Applied By and Relation.');
                     return;
                 }
 
-                fetch('/SubProject/GetByProject?projectId=' + projectId)
-                    .then(function (response) { return response.json(); })
-                    .then(function (data) {
-                        var html = '<option value="">-- Select Sub Project --</option>';
-                        var found = false;
-                        data.forEach(function (sp) {
-                            var isSelected = (sp.subProjectName === selectAfterLoad);
-                            if (isSelected) found = true;
-                            html += '<option value="' + sp.subProjectName + '"' + (isSelected ? ' selected' : '') + '>' + sp.subProjectName + '</option>';
-                        });
-                        if (!data.length) {
-                            html = '<option value="">No sub projects for this project</option>';
-                        } else if (selectAfterLoad && !found) {
-                            html += '<option value="' + selectAfterLoad + '" selected>' + selectAfterLoad + ' (existing)</option>';
-                        }
-                        subSelect.innerHTML = html;
-                    })
-                    .catch(function () {
-                        subSelect.innerHTML = '<option value="">Could not load sub projects</option>';
-                    });
-            }
+                var formData = new FormData();
+                formData.append('customerId', currentCustomerId);
+                formData.append('propertyId', document.getElementById('allotPropertyId').value);
+                formData.append('appliedBy', appliedBy);
+                formData.append('relation', relation);
 
-            document.getElementById('projectSelect').addEventListener('change', function () {
-                var selectedOption = this.options[this.selectedIndex];
-                var projectId = selectedOption.getAttribute('data-id');
-                loadSubProjects(projectId, null);
-            });
+                var fileInput = document.getElementById('allotAttachmentFile');
+                if (fileInput.files.length > 0) {
+                    formData.append('attachment', fileInput.files[0]);
+                }
+                if (tokenInput) {
+                    formData.append('__RequestVerificationToken', tokenInput.value);
+                }
 
-            (function () {
-                var projectSelect = document.getElementById('projectSelect');
-                var selectedOption = projectSelect.options[projectSelect.selectedIndex];
-                var projectId = selectedOption ? selectedOption.getAttribute('data-id') : null;
-                loadSubProjects(projectId, currentSubProject);
-            })();
-
-            var tabs = document.querySelectorAll('.workspace-tab');
-            var panes = document.querySelectorAll('.workspace-pane');
-
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    tabs.forEach(function (t) { t.classList.remove('active'); });
-                    panes.forEach(function (p) { p.classList.add('d-none'); });
-
-                    this.classList.add('active');
-                    var paneId = 'tab-' + this.getAttribute('data-tab');
-                    document.getElementById(paneId).classList.remove('d-none');
-
-                    if (this.getAttribute('data-tab') === 'allotments') {
+                fetch('/Customer/Allot', { method: 'POST', body: formData })
+                    .then(function () {
+                        allotmentDetailsModal.hide();
                         loadAllotmentTab();
-                    }
-                });
-            });
-
-            function loadAllotmentTab() {
-                var content = document.getElementById('allotmentContent');
-                content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
-
-                fetch('/Customer/AllotmentTab?customerId=' + currentCustomerId)
-                    .then(function (response) { return response.text(); })
-                    .then(function (html) {
-                        content.innerHTML = html;
-                        attachAllotButtons();
+                        refreshLocks();
                     })
                     .catch(function () {
-                        content.innerHTML = '<p class="text-danger small mb-0">Could not load allotment info.</p>';
+                        alert('Could not allot this property. Please try again.');
+                    });
+            } else {
+                var formData2 = new FormData();
+                formData2.append('allotmentId', document.getElementById('allotAllotmentId').value);
+                if (tokenInput) {
+                    formData2.append('__RequestVerificationToken', tokenInput.value);
+                }
+
+                fetch('/Customer/GivePossession', { method: 'POST', body: formData2 })
+                    .then(function () {
+                        allotmentDetailsModal.hide();
+                        loadPossessionTab();
+                        refreshLocks();
+                    })
+                    .catch(function () {
+                        alert('Could not give possession. Please try again.');
                     });
             }
+        });
+                    
+                        function loadNdcTab() {
+            var content = document.getElementById('ndcContent');
+            content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
 
-            function attachAllotButtons() {
-                document.querySelectorAll('.allot-btn').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        if (!confirm('Allot this property to this customer?')) return;
+            fetch('/Customer/NdcTab?customerId=' + currentCustomerId)
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    content.innerHTML = html;
+                })
+                .catch(function () {
+                    content.innerHTML = '<p class="text-danger small mb-0">Could not load NDC info.</p>';
+                });
+        }
 
-                        var propertyId = this.getAttribute('data-property-id');
-                        var formData = new FormData();
-                        formData.append('customerId', currentCustomerId);
-                        formData.append('propertyId', propertyId);
+                    var payModal = new bootstrap.Modal(document.getElementById('payModal'));
 
-                        var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-                        if (tokenInput) {
-                            formData.append('__RequestVerificationToken', tokenInput.value);
-                        }
+                    function loadPaymentInfoTab() {
+                        var content = document.getElementById('paymentInfoContent');
+                        content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
 
-                        fetch('/Customer/Allot', {
-                            method: 'POST',
-                            body: formData
-                        })
-                            .then(function () { loadAllotmentTab(); })
+                        fetch('/Customer/PaymentInfoTab?customerId=' + currentCustomerId)
+                            .then(function (response) { return response.text(); })
+                            .then(function (html) {
+                                content.innerHTML = html;
+                                attachPayButtons();
+                            })
                             .catch(function () {
-                                alert('Could not allot this property. Please try again.');
+                                content.innerHTML = '<p class="text-danger small mb-0">Could not load payment info.</p>';
                             });
+                    }
+
+                            function attachPayButtons() {
+        document.querySelectorAll('.pay-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('payScheduleId').value = this.getAttribute('data-schedule-id');
+                document.getElementById('payAmount').value = this.getAttribute('data-amount');
+                document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('payBankName').value = '';
+                    document.getElementById('payPaidBy').value = '@ViewBag.CurrentUserName';
+                    document.getElementById('payTransactionId').value = '';
+                document.getElementById('payModalTitle').textContent = 'Record Payment — ' + this.getAttribute('data-schedule-name');
+                payModal.show();
+            });
+        });
+    }
+
+                                document.getElementById('confirmPayBtn').addEventListener('click', function () {
+        var scheduleId = document.getElementById('payScheduleId').value;
+        var amount = document.getElementById('payAmount').value;
+        var date = document.getElementById('payDate').value;
+        var bankName = document.getElementById('payBankName').value;
+        var transactionId = document.getElementById('payTransactionId').value;
+        var paidBy = document.getElementById('payPaidBy').value;
+
+        if (!amount || !date || !bankName || !paidBy) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        var fd = new FormData();
+        fd.append('customerId', currentCustomerId);
+        fd.append('paymentScheduleId', scheduleId);
+        fd.append('amountPaid', amount);
+        fd.append('paymentDate', date);
+        fd.append('bankName', bankName);
+        fd.append('transactionId', transactionId);
+        fd.append('paidBy', paidBy);
+        if (tokenInput) fd.append('__RequestVerificationToken', tokenInput.value);
+
+        fetch('/Customer/RecordPayment', { method: 'POST', body: fd })
+            .then(function (response) {
+                if (!response.ok) {
+                    return response.text().then(function (text) {
+                        throw new Error('Server error ' + response.status + ': ' + text);
+                    });
+                }
+                payModal.hide();
+                loadPaymentInfoTab();
+                refreshLocks();
+            })
+            .catch(function (err) {
+                console.error(err);
+                alert('Could not record payment: ' + err.message);
+            });
+    });
+
+        function loadTransferTab() {
+            var content = document.getElementById('transferContent');
+            content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
+
+            fetch('/Customer/TransferTab?customerId=' + currentCustomerId)
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    content.innerHTML = html;
+                    attachTransferHandlers();
+                })
+                .catch(function () {
+                    content.innerHTML = '<p class="text-danger small mb-0">Could not load transfer info.</p>';
+                });
+        }
+
+        function attachTransferHandlers() {
+            var typeSelect = document.getElementById('transferTypeSelect');
+            var feeDisplay = document.getElementById('transferFeeDisplay');
+            var submitBtn = document.getElementById('submitTransferBtn');
+
+            var transferPayModalEl = document.getElementById('transferPayModal');
+            if (transferPayModalEl) {
+                var transferPayModal = new bootstrap.Modal(transferPayModalEl);
+
+                document.querySelectorAll('.transfer-pay-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.getElementById('transferPayTransferId').value = this.getAttribute('data-transfer-id');
+                        document.getElementById('transferPayFeeDisplay').value = Number(this.getAttribute('data-fee')).toLocaleString();
+                        document.getElementById('transferPayDate').value = new Date().toISOString().split('T')[0];
+                        document.getElementById('transferPayBankName').value = '';
+                        document.getElementById('transferPayTransactionId').value = '';
+                        document.getElementById('transferPayPaidBy').value = '';
+                        document.getElementById('transferPayError').classList.add('d-none');
+                        transferPayModal.show();
                     });
                 });
+
+                document.getElementById('confirmTransferPayBtn').addEventListener('click', function () {
+                    var errorBox = document.getElementById('transferPayError');
+                    var transferId = document.getElementById('transferPayTransferId').value;
+                    var payDate = document.getElementById('transferPayDate').value;
+                    var bankName = document.getElementById('transferPayBankName').value;
+                    var transactionId = document.getElementById('transferPayTransactionId').value;
+                    var paidBy = document.getElementById('transferPayPaidBy').value.trim();
+
+                    if (!payDate || !bankName || !paidBy) {
+                        errorBox.textContent = 'Please fill in all required fields.';
+                        errorBox.classList.remove('d-none');
+                        return;
+                    }
+
+                    var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    var fd = new FormData();
+                    fd.append('transferId', transferId);
+                    fd.append('paymentDate', payDate);
+                    fd.append('bankName', bankName);
+                    fd.append('transactionId', transactionId);
+                    fd.append('paidBy', paidBy);
+                    if (tokenInput) fd.append('__RequestVerificationToken', tokenInput.value);
+
+                    fetch('/Customer/RecordTransferPayment', { method: 'POST', body: fd })
+                        .then(function (response) {
+                            if (!response.ok) {
+                                return response.text().then(function (text) {
+                                    throw new Error(text || ('Server error ' + response.status));
+                                });
+                            }
+                            transferPayModal.hide();
+                            loadTransferTab();
+                        })
+
+
+                        .catch(function (err) {
+                            errorBox.textContent = 'Could not record payment: ' + err.message;
+                            errorBox.classList.remove('d-none');
+                        });
+                });
             }
-        </script>
+
+            if (typeSelect && feeDisplay) {
+
+
+                typeSelect.addEventListener('change', function () {
+                    var selected = this.options[this.selectedIndex];
+                    var fee = selected ? selected.getAttribute('data-fee') : null;
+                    feeDisplay.value = fee ? Number(fee).toLocaleString() : '';
+                });
+            }
+
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function () {
+                    var errorBox = document.getElementById('transferFormError');
+                    errorBox.classList.add('d-none');
+                    errorBox.textContent = '';
+
+                    var typeId = document.getElementById('transferTypeSelect').value;
+                    var btNo = document.getElementById('transferBtNo').value.trim();
+                    var name = document.getElementById('transferNewOwnerName').value.trim();
+                    var cnic = document.getElementById('transferNewOwnerCNIC').value.trim();
+                    var address = document.getElementById('transferNewOwnerAddress').value.trim();
+                    var photoInput = document.getElementById('transferNewOwnerPhoto');
+
+                    if (!typeId || !btNo || !name || !cnic || !address) {
+                        errorBox.textContent = 'Please fill in all required fields.';
+                        errorBox.classList.remove('d-none');
+                        return;
+                    }
+
+                    if (!/^\d{13}$/.test(cnic)) {
+                        errorBox.textContent = 'CNIC must be exactly 13 digits (no dashes).';
+                        errorBox.classList.remove('d-none');
+                        return;
+                    }
+
+                    var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    var fd = new FormData();
+                    fd.append('customerId', currentCustomerId);
+                    fd.append('transferPaymentPlanId', typeId);
+                    fd.append('btNo', btNo);
+                    fd.append('newOwnerName', name);
+                    fd.append('newOwnerCNIC', cnic);
+                    fd.append('newOwnerAddress', address);
+                    if (photoInput.files.length > 0) {
+                        fd.append('newOwnerPhoto', photoInput.files[0]);
+                    }
+                    if (tokenInput) fd.append('__RequestVerificationToken', tokenInput.value);
+
+                    fetch('/Customer/RecordTransfer', { method: 'POST', body: fd })
+                        .then(function (response) {
+                            if (!response.ok) {
+                                return response.text().then(function (text) {
+                                    throw new Error(text || ('Server error ' + response.status));
+                                });
+                            }
+                            loadTransferTab();
+                        })
+                        .catch(function (err) {
+                            errorBox.textContent = 'Could not record transfer: ' + err.message;
+                            errorBox.classList.remove('d-none');
+                        });
+                });
+            }
+        }
+        function loadHistoryTab() {
+            var content = document.getElementById('historyContent');
+            content.innerHTML = '<p class="text-muted small mb-0">Loading...</p>';
+
+            fetch('/Customer/HistoryTab?customerId=' + currentCustomerId)
+                .then(function (response) { return response.text(); })
+                .then(function (html) {
+                    content.innerHTML = html;
+                })
+                .catch(function () {
+                    content.innerHTML = '<p class="text-danger small mb-0">Could not load history.</p>';
+                });
+        }
+                </script>
 }

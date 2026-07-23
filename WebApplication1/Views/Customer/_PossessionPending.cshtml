@@ -1,0 +1,39 @@
+﻿@model WebApplication1.Models.Allotment
+
+<div class="p-1">
+    <div class="alert alert-light border small" style="border-radius: 10px;">
+        This customer's property is allotted but possession has not been given yet.
+    </div>
+
+    <div class="card bg-light border-0 mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 col-md-3">Project</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Project?.ProjectName</dd>
+
+                <dt class="col-sm-4 col-md-3">Sub Project</dt>
+                <dd class="col-sm-8 col-md-9">@(Model.Property?.SubProject?.SubProjectName ?? "—")</dd>
+
+                <dt class="col-sm-4 col-md-3">Plot Number</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.PlotNumber</dd>
+
+                <dt class="col-sm-4 col-md-3">Street / Block</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Street, Block @Model.Property?.Block</dd>
+
+                <dt class="col-sm-4 col-md-3">Size</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Property?.Size</dd>
+
+                <dt class="col-sm-4 col-md-3">Allotment Date</dt>
+                <dd class="col-sm-8 col-md-9">@Model.AllotmentDate.ToString("dd MMM yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-sm possess-btn"
+            data-allotment-id="@Model.Id"
+            data-applied-by="@Model.AppliedBy"
+            data-relation="@Model.Relation"
+            data-attachment-path="@Model.AttachmentPath">
+        Give Possession
+    </button>
+</div>

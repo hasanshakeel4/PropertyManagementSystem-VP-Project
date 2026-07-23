@@ -13,11 +13,7 @@
         <form asp-action="Create" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <div class="row g-3 mb-3">
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <label asp-for="BtNo" class="form-label fw-semibold"></label>
-                    <input asp-for="BtNo" class="form-control" placeholder="Enter BT No" />
-                    <span asp-validation-for="BtNo" class="text-danger"></span>
-                </div>
+                
                 <div class="col-12 col-sm-6 col-lg-4">
                     <label asp-for="Name" class="form-label fw-semibold"></label>
                     <input asp-for="Name" class="form-control" placeholder="Enter full name" />

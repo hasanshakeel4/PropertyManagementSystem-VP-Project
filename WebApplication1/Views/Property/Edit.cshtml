@@ -35,6 +35,18 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Size" class="form-label small fw-semibold mb-0"></label>
+                    <select asp-for="Size" class="form-control form-control-sm">
+                        <option value="">-- Select Size --</option>
+                        <option value="5 Marla">5 Marla</option>
+                        <option value="10 Marla">10 Marla</option>
+                        <option value="1 Kanal">1 Kanal</option>
+                        <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                    <span asp-validation-for="Size" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
                     <label asp-for="PlotNumber" class="form-label small fw-semibold mb-0"></label>
                     <input asp-for="PlotNumber" class="form-control form-control-sm" placeholder="Enter plot number" />
                     <span asp-validation-for="PlotNumber" class="text-danger small"></span>
@@ -75,17 +87,7 @@
                     <span asp-validation-for="PropertyType" class="text-danger small"></span>
                 </div>
 
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <label asp-for="Size" class="form-label small fw-semibold mb-0"></label>
-                    <select asp-for="Size" class="form-control form-control-sm">
-                        <option value="">-- Select Size --</option>
-                        <option value="5 Marla">5 Marla</option>
-                        <option value="10 Marla">10 Marla</option>
-                        <option value="1 Kanal">1 Kanal</option>
-                        <option value="2 Kanal">2 Kanal</option>
-                    </select>
-                    <span asp-validation-for="Size" class="text-danger small"></span>
-                </div>
+                
 
                 <div class="col-12 col-sm-6 col-lg-4">
                     <label asp-for="Status" class="form-label small fw-semibold mb-0"></label>

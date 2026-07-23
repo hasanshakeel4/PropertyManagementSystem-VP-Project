@@ -1,0 +1,180 @@
+﻿@{
+    ViewData["Title"] = "Add Payment Plan";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Add New Payment Plan</h4>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Project</label>
+                    <select name="projectId" class="form-control form-control-sm" id="projectSelect" required>
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in ViewBag.Projects)
+                        {
+                            <option value="@project.Id">@project.ProjectName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Sub Project</label>
+                    <select name="subProjectId" class="form-control form-control-sm" id="subProjectSelect" required>
+                        <option value="">-- Select Project first --</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Size</label>
+                    <select name="size" class="form-control form-control-sm" required>
+                        <option value="">-- Select Size --</option>
+                        <option value="5 Marla">5 Marla</option>
+                        <option value="10 Marla">10 Marla</option>
+                        <option value="1 Kanal">1 Kanal</option>
+                        <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Total Amount (PKR)</label>
+                    <input type="number" name="totalAmount" id="totalAmount" class="form-control" placeholder="e.g. 5000000" required />
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Down Payment (PKR)</label>
+                    <input type="number" name="downPayment" id="downPayment" class="form-control" placeholder="e.g. 1000000" required />
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Remaining Amount (PKR)</label>
+                    <input type="text" id="remainingAmount" class="form-control" readonly style="background-color:#e9ecef;" />
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Number of Installments</label>
+                    <select name="numberOfInstallments" id="numInstallments" class="form-control" required>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Installment Frequency</label>
+                    <select name="planType" id="planType" class="form-control" required>
+                        <option value="Quarterly">Quarterly (every 3 months)</option>
+                        <option value="Half Yearly">Half Yearly (every 6 months)</option>
+                        <option value="Yearly">Yearly (every 12 months)</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Amount per Installment (PKR)</label>
+                    <input type="text" id="perInstallmentAmount" class="form-control" readonly style="background-color:#e9ecef;" />
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Down Payment Due Date</label>
+                    <input type="date" name="downPaymentDueDate" class="form-control" required />
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label class="form-label fw-semibold">Down Payment Valid Date</label>
+                    <input type="date" name="downPaymentValidDate" class="form-control" required />
+                </div>
+            </div>
+
+            <p class="text-muted small">
+                Installments will be scheduled automatically based on the selected frequency, starting one interval after the down payment due date.
+            </p>
+
+            <div id="duplicatePlanWarning" class="alert alert-danger border-0 d-none" style="border-radius: 10px;">
+                A payment plan already exists for this Project / Sub Project / Size. Creating another one isn't allowed — edit or delete the existing plan instead.
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">Save Payment Plan</button>
+                <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('projectSelect').addEventListener('change', function () {
+            var projectId = this.value;
+            var subSelect = document.getElementById('subProjectSelect');
+
+            subSelect.innerHTML = '<option value="">Loading...</option>';
+
+            if (!projectId) {
+                subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                return;
+            }
+
+            fetch('/SubProject/GetByProject?projectId=' + projectId)
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data.length) {
+                        subSelect.innerHTML = '<option value="">No sub projects for this project</option>';
+                        return;
+                    }
+                    var html = '<option value="">-- Select Sub Project --</option>';
+                    data.forEach(function (sp) {
+                        html += '<option value="' + sp.id + '">' + sp.subProjectName + '</option>';
+                    });
+                    subSelect.innerHTML = html;
+                });
+        });
+
+        function recalculate() {
+            var total = parseFloat(document.getElementById('totalAmount').value) || 0;
+            var down = parseFloat(document.getElementById('downPayment').value) || 0;
+            var installments = parseInt(document.getElementById('numInstallments').value) || 1;
+
+            var remaining = total - down;
+            if (remaining < 0) remaining = 0;
+
+            var perInstallment = remaining / installments;
+
+            document.getElementById('remainingAmount').value = remaining.toLocaleString();
+            document.getElementById('perInstallmentAmount').value = perInstallment.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        document.getElementById('totalAmount').addEventListener('input', recalculate);
+        document.getElementById('downPayment').addEventListener('input', recalculate);
+        document.getElementById('numInstallments').addEventListener('change', recalculate);
+
+        function checkExistingPlan() {
+            var projectId = document.getElementById('projectSelect').value;
+            var subProjectId = document.getElementById('subProjectSelect').value;
+            var size = document.querySelector('select[name="size"]').value;
+            var warningBox = document.getElementById('duplicatePlanWarning');
+
+            if (!projectId || !subProjectId || !size) {
+                warningBox.classList.add('d-none');
+                return;
+            }
+
+            fetch('/PaymentPlan/CheckExists?projectId=' + projectId + '&subProjectId=' + subProjectId + '&size=' + encodeURIComponent(size))
+                .then(function (r) { return r.json(); })
+                .then(function (exists) {
+                    warningBox.classList.toggle('d-none', !exists);
+                });
+        }
+
+        document.getElementById('subProjectSelect').addEventListener('change', checkExistingPlan);
+        document.querySelector('select[name="size"]').addEventListener('change', checkExistingPlan);
+
+    </script>
+}

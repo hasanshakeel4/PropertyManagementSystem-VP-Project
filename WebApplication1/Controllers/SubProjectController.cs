@@ -150,10 +150,40 @@ namespace WebApplication1.Controllers
         public IActionResult DeleteConfirmed(int id)
         {
             var subProject = _context.SubProjects.Find(id);
-            if (subProject != null)
+            if (subProject == null)
+                return RedirectToAction(nameof(List));
+
+            var blockers = new List<string>();
+
+            int scheduleCount = _context.PaymentSchedules.Count(s => s.SubProjectId == id);
+            if (scheduleCount > 0) blockers.Add($"{scheduleCount} payment schedule(s)");
+
+            int customerCount = _context.Customers.Count(c => c.SubProject == subProject.SubProjectName);
+            if (customerCount > 0) blockers.Add($"{customerCount} customer(s)");
+
+            if (blockers.Count > 0)
             {
+                TempData["SubProjectError"] =
+                    $"\"{subProject.SubProjectName}\" can't be deleted because it is still used by " +
+                    string.Join(", ", blockers) +
+                    ". Remove or reassign those first, then delete the sub project.";
+                return RedirectToAction(nameof(List));
+            }
+
+            try
+            {
+                // Detach from properties that point at it so they aren't orphaned.
+                var linkedProperties = _context.Properties.Where(p => p.SubProjectId == id).ToList();
+                foreach (var property in linkedProperties)
+                    property.SubProjectId = null;
+
                 _context.SubProjects.Remove(subProject);
                 _context.SaveChanges();
+                TempData["SubProjectMessage"] = $"Sub project \"{subProject.SubProjectName}\" was deleted.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["SubProjectError"] = $"\"{subProject.SubProjectName}\" couldn't be deleted because other records still depend on it.";
             }
 
             return RedirectToAction(nameof(List));

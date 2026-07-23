@@ -2,23 +2,85 @@
 @{
     ViewData["Title"] = "Property Info";
     Layout = "~/Views/Shared/DashboardLayout.cshtml";
+
+    var projectNames = Model.Select(p => p.Project?.ProjectName).Where(n => !string.IsNullOrEmpty(n)).Distinct().OrderBy(n => n).ToList();
+    var subProjectNames = Model.Select(p => p.SubProject?.SubProjectName).Where(n => !string.IsNullOrEmpty(n)).Distinct().OrderBy(n => n).ToList();
+    var sizeOrder = new List<string> { "5 Marla", "10 Marla", "1 Kanal", "2 Kanal" };
+    var sizeNames = Model.Select(p => p.Size)
+        .Where(n => !string.IsNullOrEmpty(n))
+        .Distinct()
+        .OrderBy(n => sizeOrder.IndexOf(n) == -1 ? int.MaxValue : sizeOrder.IndexOf(n))
+        .ToList();
+    var projectSubProjectMap = Model
+        .Where(p => p.Project != null && p.SubProject != null)
+        .GroupBy(p => p.Project.ProjectName)
+        .ToDictionary(
+            g => g.Key,
+            g => g.Select(p => p.SubProject.SubProjectName).Distinct().OrderBy(n => n).ToList()
+        );
 }
 
 <div class="card border-0 shadow-sm" style="border-radius: 12px;">
     <div class="card-body p-3 p-md-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-            <h4 class="mb-0" style="color: #0f172a; font-weight: 700;">All Properties</h4>
-            <a asp-controller="Property" asp-action="Create" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">
-                Add new property
-            </a>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0" style="color: #0f172a; font-weight: 700;">Property Info</h4>
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-controller="Property" asp-action="ExportExcel" class="btn btn-outline-success btn-sm px-3" style="border-radius: 10px;">
+                    Export to Excel
+                </a>
+                <a asp-controller="Property" asp-action="ExportPdf" class="btn btn-outline-danger btn-sm px-3" style="border-radius: 10px;">
+                    Export to PDF
+                </a>
+                <a asp-controller="Property" asp-action="Create" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">
+                    Add new property
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <select id="filterProject" class="form-control form-control-sm">
+                    <option value="">-- Select Project --</option>
+                    <option value="All">All Projects</option>
+                    @foreach (var name in projectNames)
+                    {
+                        <option value="@name">@name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <select id="filterSubProject" class="form-control form-control-sm" disabled>
+                    <option value="">-- Select Project first --</option>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <select id="filterSize" class="form-control form-control-sm">
+                    <option value="">-- Select Size --</option>
+                    <option value="All">All Sizes</option>
+                    @foreach (var name in sizeNames)
+                    {
+                        <option value="@name">@name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <input type="text" id="filterSearch" class="form-control form-control-sm" placeholder="Search plot no, street, block, dealer..." />
+            </div>
+        </div>
+
+
+        <div id="propertySelectPrompt" class="text-muted small">
+            Select Project, Sub Project, and Size above to view matching properties.
         </div>
 
         @if (!Model.Any())
         {
-                <p class="text-muted mb-0">No properties found. <a asp-controller="Property" asp-action="Create">Add your first property</a>.</p>
+            <p class="text-muted mb-0 d-none" id="propertyEmptyMsg">No properties found. <a asp-controller="Property" asp-action="Create">Add your first property</a>.</p>
         }
         else
         {
+            <div id="propertyResults" class="d-none">
                 <div class="d-none d-lg-block table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
@@ -37,20 +99,72 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @foreach (var property in Model)
-                        {
-                                    <tr>
-                                        <td>@property.PlotNumber</td>
-                                        <td>@property.Project?.ProjectName</td>
-                                        <td>@(property.SubProject?.SubProjectName ?? "—")</td>
-                                        <td>@property.Street</td>
-                                        <td>@property.Block</td>
-                                        <td>@property.PlotType</td>
-                                        <td>@property.PropertyType</td>
-                                        <td>@property.Size</td>
-        <td>
+                            @foreach (var property in Model)
+                            {
+                                <tr class="property-row"
+                                    data-project="@property.Project?.ProjectName"
+                                    data-subproject="@(property.SubProject?.SubProjectName ?? "")"
+                                    data-size="@property.Size"
+                                    data-search="@($"{property.PlotNumber} {property.Street} {property.Block} {property.Dealer} {property.Status} {property.PlotType} {property.PropertyType}".ToLower())">
+                                    <td>@property.PlotNumber</td>
+                                    <td>@property.Project?.ProjectName</td>
+                                    <td>@(property.SubProject?.SubProjectName ?? "—")</td>
+                                    <td>@property.Street</td>
+                                    <td>@property.Block</td>
+                                    <td>@property.PlotType</td>
+                                    <td>@property.PropertyType</td>
+                                    <td>@property.Size</td>
+                                    <td>
+                                        @{
+                                            var statusColors = property.Status switch
+                                            {
+                                                "Vacant" => ("#fef9c3", "#854d0e"),
+                                                "Allotted" => ("#dcfce7", "#166534"),
+                                                "Possessed" => ("#dbeafe", "#1e40af"),
+                                                "Transferred" => ("#e2e8f0", "#334155"),
+                                                _ => ("#e2e8f0", "#334155")
+                                            };
+                                        }
+                                        <span class="badge" style="background-color: @statusColors.Item1; color: @statusColors.Item2; font-weight: 600;">
+                                            @property.Status
+                                        </span>
+                                    </td>
+                                    <td>@property.Dealer</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@property.Id" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
+                                            Edit
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@property.Id" class="btn btn-sm btn-outline-danger ms-1" style="border-radius: 8px;">
+                                            Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-lg-none">
+                    @foreach (var property1 in Model)
+                    {
+                        <div class="card border-0 shadow-sm mb-3 property-row"
+                             style="border-radius: 12px;"
+                             data-project="@property1.Project?.ProjectName"
+                             data-subproject="@(property1.SubProject?.SubProjectName ?? "")"
+                             data-size="@property1.Size"
+                             data-search="@($"{property1.PlotNumber} {property1.Street} {property1.Block} {property1.Dealer} {property1.Status} {property1.PlotType} {property1.PropertyType}".ToLower())">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <h6 class="mb-1 fw-bold" style="color: #0f172a;">Plot @property1.PlotNumber</h6>
+                                        <span class="badge text-bg-light border">@property1.Project?.ProjectName</span>
+                                        @if (property1.SubProject != null)
+                                        {
+                                            <span class="badge text-bg-light border">@property1.SubProject.SubProjectName</span>
+                                        }
+                                    </div>
                                     @{
-                                        var statusColors = property.Status switch
+                                        var statusColors1 = property1.Status switch
                                         {
                                             "Vacant" => ("#fef9c3", "#854d0e"),
                                             "Allotted" => ("#dcfce7", "#166534"),
@@ -59,68 +173,118 @@
                                             _ => ("#e2e8f0", "#334155")
                                         };
                                     }
-            <span class="badge" style="background-color: @statusColors.Item1; color: @statusColors.Item2; font-weight: 600;">
-                                        @property.Status
-            </span>
-        </td>
-                                        <td>@property.Dealer</td>
-                                        <td class="text-end text-nowrap">
-                                            <a asp-action="Edit" asp-route-id="@property.Id" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
-                                                Edit
-                                            </a>
-                                            <a asp-action="Delete" asp-route-id="@property.Id" class="btn btn-sm btn-outline-danger ms-1" style="border-radius: 8px;">
-                                                Delete
-                                            </a>
-                                        </td>
-                                    </tr>
-                        }
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="d-lg-none">
-                @foreach (var property1 in Model)
-                {
-                            <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                        <div>
-                                            <h6 class="mb-1 fw-bold" style="color: #0f172a;">Plot @property1.PlotNumber</h6>
-                                            <span class="badge text-bg-light border">@property1.Project?.ProjectName</span>
-                                    @if (property1.SubProject != null)
-                                    {
-                                                    <span class="badge text-bg-light border">@property1.SubProject.SubProjectName</span>
-                                    }
-                                        </div>
-                                @{
-                                    var statusColors1 = property1.Status switch
-                                    {
-                                        "Vacant" => ("#fef9c3", "#854d0e"),
-                                        "Allotted" => ("#dcfce7", "#166534"),
-                                        "Possessed" => ("#dbeafe", "#1e40af"),
-                                        "Transferred" => ("#e2e8f0", "#334155"),
-                                        _ => ("#e2e8f0", "#334155")
-                                    };
-                                }
-        <span class="badge" style="background-color: @statusColors1.Item1; color: @statusColors1.Item2; font-weight: 600;">
-                                    @property1.Status
-        </span>
-                                    </div>
-                                    <p class="small text-muted mb-2">
-                                @property1.Street, Block @property1.Block · @property1.PlotType / @property1.PropertyType · @property1.Size
-                                    </p>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <a asp-action="Edit" asp-route-id="@property1.Id" class="btn btn-sm btn-outline-primary flex-fill" style="border-radius: 8px;">
-                                            Edit
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@property1.Id" class="btn btn-sm btn-outline-danger flex-fill" style="border-radius: 8px;">
-                                            Delete
-                                        </a>
-                                    </div>
+                                    <span class="badge" style="background-color: @statusColors1.Item1; color: @statusColors1.Item2; font-weight: 600;">
+                                        @property1.Status
+                                    </span>
+                                </div>
+                                <p class="small text-muted mb-2">
+                                    @property1.Street, Block @property1.Block · @property1.PlotType / @property1.PropertyType · @property1.Size
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="Edit" asp-route-id="@property1.Id" class="btn btn-sm btn-outline-primary flex-fill" style="border-radius: 8px;">
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@property1.Id" class="btn btn-sm btn-outline-danger flex-fill" style="border-radius: 8px;">
+                                        Delete
+                                    </a>
                                 </div>
                             </div>
-                }
+                        </div>
+                    }
                 </div>
+            </div>
+
+            <p class="text-muted mb-0 d-none" id="propertyNoMatchMsg">No properties match the selected filters.</p>
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        var filterProject = document.getElementById('filterProject');
+        var filterSubProject = document.getElementById('filterSubProject');
+        var filterSize = document.getElementById('filterSize');
+        var filterSearch = document.getElementById('filterSearch');
+        var propertyResults = document.getElementById('propertyResults');
+        var propertySelectPrompt = document.getElementById('propertySelectPrompt');
+        var propertyNoMatchMsg = document.getElementById('propertyNoMatchMsg');
+
+        var projectSubProjectMap = @Html.Raw(Json.Serialize(projectSubProjectMap));
+        var allSubProjectNames = @Html.Raw(Json.Serialize(subProjectNames));
+
+        function rebuildSubProjectDropdown() {
+            var project = filterProject.value;
+            var subSelect = filterSubProject;
+            var previousValue = subSelect.value;
+
+            if (!project) {
+                subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                subSelect.disabled = true;
+                subSelect.value = '';
+                return;
+            }
+
+            subSelect.disabled = false;
+
+            var options = ['<option value="">-- Select Sub Project --</option>', '<option value="All">All Sub Projects</option>'];
+            var list = project === 'All' ? allSubProjectNames : (projectSubProjectMap[project] || []);
+
+            list.forEach(function (name) {
+                options.push('<option value="' + name + '">' + name + '</option>');
+            });
+
+            subSelect.innerHTML = options.join('');
+
+            if (list.indexOf(previousValue) !== -1 || previousValue === 'All') {
+                subSelect.value = previousValue;
+            }
+        }
+
+        function applyPropertyFilters() {
+            var project = filterProject.value;
+            var subProject = filterSubProject.value;
+            var size = filterSize.value;
+            var search = filterSearch.value.trim().toLowerCase();
+
+            var comboSelected = project !== '' && subProject !== '' && size !== '';
+
+            if (!comboSelected) {
+                if (propertyResults) propertyResults.classList.add('d-none');
+                if (propertyNoMatchMsg) propertyNoMatchMsg.classList.add('d-none');
+                if (propertySelectPrompt) propertySelectPrompt.classList.remove('d-none');
+                return;
+            }
+
+            if (propertySelectPrompt) propertySelectPrompt.classList.add('d-none');
+            if (propertyResults) propertyResults.classList.remove('d-none');
+
+            var rows = document.querySelectorAll('.property-row');
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var projectMatch = project === 'All' || row.getAttribute('data-project') === project;
+                var subProjectMatch = subProject === 'All' || row.getAttribute('data-subproject') === subProject;
+                var sizeMatch = size === 'All' || row.getAttribute('data-size') === size;
+                var searchMatch = !search || row.getAttribute('data-search').indexOf(search) !== -1;
+
+                var isMatch = projectMatch && subProjectMatch && sizeMatch && searchMatch;
+                row.style.display = isMatch ? '' : 'none';
+                if (isMatch) visibleCount++;
+            });
+
+            if (propertyNoMatchMsg) {
+                propertyNoMatchMsg.classList.toggle('d-none', visibleCount !== 0);
+            }
+        }
+
+        if (filterProject) {
+            filterProject.addEventListener('change', function () {
+                rebuildSubProjectDropdown();
+                applyPropertyFilters();
+            });
+            filterSubProject.addEventListener('change', applyPropertyFilters);
+            filterSize.addEventListener('change', applyPropertyFilters);
+            filterSearch.addEventListener('input', applyPropertyFilters);
+        }
+    </script>
+}

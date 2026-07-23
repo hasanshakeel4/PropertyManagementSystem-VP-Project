@@ -25,6 +25,24 @@
 
                 <dt class="col-sm-4 col-md-3">Allotment Date</dt>
                 <dd class="col-sm-8 col-md-9">@Model.AllotmentDate.ToString("dd MMM yyyy")</dd>
+
+                <dt class="col-sm-4 col-md-3">Applied By</dt>
+                <dd class="col-sm-8 col-md-9">@Model.AppliedBy</dd>
+
+                <dt class="col-sm-4 col-md-3">Relation</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Relation</dd>
+
+                <dt class="col-sm-4 col-md-3">Attachment</dt>
+                <dd class="col-sm-8 col-md-9">
+                    @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+                    {
+                        <a href="@Model.AttachmentPath" target="_blank">View Attachment</a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">None</span>
+                    }
+                </dd>
             </dl>
         </div>
     </div>

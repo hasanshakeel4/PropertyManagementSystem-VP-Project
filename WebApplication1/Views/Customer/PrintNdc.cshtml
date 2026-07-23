@@ -1,0 +1,150 @@
+﻿@model WebApplication1.Models.Ndc
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>NDC - @Model.Customer?.Name</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            color: #0f172a;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .certificate {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            border: 2px solid #0f172a;
+            border-radius: 6px;
+            padding: 20mm;
+            box-sizing: border-box;
+        }
+
+        .certificate h2 {
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .certificate hr {
+            border: 0;
+            border-top: 2px solid #0f172a;
+            margin: 20px 0;
+        }
+
+        .certificate dl {
+            margin-bottom: 30px;
+        }
+
+        .certificate p:last-child {
+            margin-bottom: 0;
+        }
+
+        .no-print {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        @@page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        @@media print {
+
+            html,
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .certificate {
+                width: 100%;
+                min-height: auto;
+                border: 2px solid #000;
+                border-radius: 0;
+                margin: 0;
+                padding: 15mm;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="certificate">
+
+        <h2>No Due Certificate</h2>
+        <p class="text-center text-muted mb-4">Bahria Town</p>
+
+        <hr />
+
+        <dl class="row">
+
+            <dt class="col-sm-4">NDC No</dt>
+            <dd class="col-sm-8">@Model.NdcNo</dd>
+
+            <dt class="col-sm-4">BT No</dt>
+            <dd class="col-sm-8">@Model.Customer?.BtNo</dd>
+
+            <dt class="col-sm-4">Customer Name</dt>
+            <dd class="col-sm-8">@Model.Customer?.Name</dd>
+
+            <dt class="col-sm-4">CNIC</dt>
+            <dd class="col-sm-8">@Model.Customer?.CNIC</dd>
+
+            <dt class="col-sm-4">Project</dt>
+            <dd class="col-sm-8">@Model.Customer?.Project</dd>
+
+            <dt class="col-sm-4">Sub Project</dt>
+            <dd class="col-sm-8">@Model.Customer?.SubProject</dd>
+
+            <dt class="col-sm-4">Size</dt>
+            <dd class="col-sm-8">@Model.Customer?.Size</dd>
+
+            <dt class="col-sm-4">Issued Date</dt>
+            <dd class="col-sm-8">@Model.IssuedDate.ToString("dd MMM yyyy")</dd>
+
+        </dl>
+
+        <p>
+            This is to certify that the above-mentioned customer has no outstanding dues
+            against the referenced property as of the issue date.
+        </p>
+
+    </div>
+
+    <div class="no-print">
+        <button class="btn btn-primary px-4" style="border-radius:10px;" onclick="window.print()">
+            Print NDC
+        </button>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+﻿@model WebApplication1.Models.Ndc
+
+<div class="p-1">
+    <div class="alert alert-success border-0" style="border-radius: 10px;">
+        <strong>NDC applied for this customer.</strong>
+    </div>
+
+    <div class="card bg-light border-0 mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 col-md-3">NDC No</dt>
+                <dd class="col-sm-8 col-md-9">@Model.NdcNo</dd>
+
+                <dt class="col-sm-4 col-md-3">Customer</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Customer?.Name (@Model.Customer?.BtNo)</dd>
+
+                <dt class="col-sm-4 col-md-3">Issued Date</dt>
+                <dd class="col-sm-8 col-md-9">@Model.IssuedDate.ToString("dd MMM yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <a asp-action="PrintNdc" asp-route-customerId="@Model.CustomerId" target="_blank" class="btn btn-outline-primary btn-sm" style="border-radius: 8px;">
+        🖨️ Print NDC
+    </a>
+</div>

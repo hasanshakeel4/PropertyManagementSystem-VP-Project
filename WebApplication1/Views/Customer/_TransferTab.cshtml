@@ -1,0 +1,178 @@
+﻿@model List<WebApplication1.Models.Transfer>
+@{
+    var customer = ViewBag.Customer as WebApplication1.Models.Customer;
+    var plans = ViewBag.TransferPlans as List<WebApplication1.Models.TransferPaymentPlan>;
+}
+
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h6 class="fw-bold mb-0" style="color:#0f172a;">New Transfer</h6>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge border border-dark text-dark bg-white px-3 py-2">@customer?.Name</span>
+            <span class="badge border border-dark text-dark bg-white px-3 py-2">@customer?.BtNo</span>
+        </div>
+    </div>
+
+    @if (plans == null || !plans.Any())
+    {
+        <div class="alert alert-warning border-0" style="border-radius:10px;">
+            No transfer types have been set up yet. Add transfer types (e.g. Death Transfer, Family Transfer)
+            and their fees from the <strong>Transfer Payment Plans</strong> section in the sidebar first.
+        </div>
+    }
+    else
+    {
+        <form id="transferForm">
+            <div class="row g-3">
+                <div class="col-12 col-md-4 col-lg-4">
+                    <label class="form-label small fw-semibold">New Owner Name</label>
+                    <input type="text" id="transferNewOwnerName" class="form-control" placeholder="Full name" />
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-4">
+                    <label class="form-label small fw-semibold">New Owner CNIC</label>
+                    <input type="text" id="transferNewOwnerCNIC" class="form-control" maxlength="13"
+                           inputmode="numeric" pattern="\d{13}" placeholder="13-digit CNIC (no dashes)" />
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-4">
+                    <label class="form-label small fw-semibold">New Owner Photo</label>
+                    <input type="file" id="transferNewOwnerPhoto" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-6">
+                    <label class="form-label small fw-semibold">Transfer Type</label>
+                    <select id="transferTypeSelect" class="form-control">
+                        <option value="">-- Select Transfer Type --</option>
+                        @foreach (var plan in plans)
+                        {
+                            <option value="@plan.Id" data-fee="@plan.Fee">@plan.TransferType</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-6">
+                    <label class="form-label small fw-semibold">Fee (PKR)</label>
+                    <input type="text" id="transferFeeDisplay" class="form-control" readonly
+                           style="background-color:#e9ecef;" placeholder="Select a transfer type" />
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">New Owner Address</label>
+                    <input type="text" id="transferNewOwnerAddress" class="form-control" placeholder="Full address" />
+                </div>
+            </div>
+
+            <input type="hidden" id="transferBtNo" value="@customer?.BtNo" />
+
+            <div id="transferFormError" class="text-danger small mt-2 d-none"></div>
+
+            <div class="mt-3">
+                <button type="button" id="submitTransferBtn" class="btn btn-primary px-4" style="border-radius:10px;">
+                    Record Transfer
+                </button>
+            </div>
+        </form>
+    }
+</div>
+
+<hr class="my-4" />
+
+<div>
+    <h6 class="fw-bold mb-3" style="color:#0f172a;">Transfer History</h6>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted small mb-0">No transfers have been recorded for this customer yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Fee</th>
+                        <th>New Owner</th>
+                        <th>CNIC</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>@t.TransferDate.ToString("dd MMM yyyy")</td>
+                            <td>@t.TransferType</td>
+                            <td>@t.Fee.ToString("N0")</td>
+                            <td>@t.NewOwnerName</td>
+                            <td>@t.NewOwnerCNIC</td>
+                            <td>
+                                @if (t.IsPaid)
+                                {
+                                    <span class="badge border border-success text-success bg-white px-3 py-2" style="border-radius: 20px;">Paid</span>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary transfer-pay-btn"
+                                            data-transfer-id="@t.Id" data-fee="@t.Fee" style="border-radius:8px;">
+                                        Pay
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="transferPayModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 12px;">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold">Record Transfer Payment</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="transferPayTransferId" />
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Fee (PKR)</label>
+                        <input type="text" id="transferPayFeeDisplay" class="form-control" readonly style="background-color:#e9ecef;" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Payment Date</label>
+                        <input type="date" id="transferPayDate" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Bank Name</label>
+                        <select id="transferPayBankName" class="form-control">
+                            <option value="">-- Select Bank --</option>
+                            <option value="HBL">HBL</option>
+                            <option value="UBL">UBL</option>
+                            <option value="MCB">MCB</option>
+                            <option value="Meezan Bank">Meezan Bank</option>
+                            <option value="Allied Bank">Allied Bank</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Transaction ID</label>
+                        <input type="text" id="transferPayTransactionId" class="form-control" placeholder="Enter transaction ID" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Paid By</label>
+                        <input type="text" id="transferPayPaidBy" class="form-control" placeholder="Enter name" />
+                    </div>
+                </div>
+                <div id="transferPayError" class="text-danger small mt-2 d-none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmTransferPayBtn" style="border-radius: 8px;">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+</div>

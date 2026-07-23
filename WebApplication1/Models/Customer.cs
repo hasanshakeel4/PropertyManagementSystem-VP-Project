@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace WebApplication1.Models
 {
@@ -6,10 +8,9 @@ namespace WebApplication1.Models
     {
         public int Id { get; set; }
 
-        [Required]
         [Display(Name = "BT No")]
-        [Range(1, int.MaxValue, ErrorMessage = "BT No must be a positive number.")]
-        public int BtNo { get; set; }
+        [ValidateNever]
+        public string BtNo { get; set; }
 
         [Required]
         [Display(Name = "Full Name")]

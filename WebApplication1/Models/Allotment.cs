@@ -22,5 +22,19 @@ namespace WebApplication1.Models
 
         [Display(Name = "Allotment Date")]
         public DateTime AllotmentDate { get; set; } = DateTime.Now;
+
+        [Required]
+        [Display(Name = "Applied By")]
+        [StringLength(100)]
+        public string AppliedBy { get; set; }
+
+        [Required]
+        [Display(Name = "Relation")]
+        [StringLength(100)]
+        public string Relation { get; set; }
+
+        [Display(Name = "Attachment")]
+        [StringLength(300)]
+        public string? AttachmentPath { get; set; }
     }
 }

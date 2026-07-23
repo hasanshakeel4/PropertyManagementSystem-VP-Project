@@ -1,0 +1,12 @@
+﻿@model WebApplication1.Models.Customer
+
+<div class="p-1">
+    <div class="alert alert-warning border-0" style="border-radius: 10px;">
+        <strong>Payment required.</strong> All scheduled payments must be cleared before an NDC can be applied for this customer.
+        If no payment plan has been set up yet, add one in the Payment Plan module first.
+    </div>
+
+    <button type="button" class="btn btn-primary btn-sm workspace-goto" data-goto="paymentinfo" style="border-radius: 8px;">
+        Go to Payment Info
+    </button>
+</div>

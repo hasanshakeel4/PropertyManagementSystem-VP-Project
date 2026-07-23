@@ -1,0 +1,25 @@
+﻿@model WebApplication1.Models.Possession
+
+<div class="p-1">
+    <div class="alert alert-success border-0" style="border-radius: 10px;">
+        <strong>Possession has been given for this property.</strong>
+    </div>
+
+    <div class="card bg-light border-0">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4 col-md-3">Project</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Allotment?.Property?.Project?.ProjectName</dd>
+
+                <dt class="col-sm-4 col-md-3">Plot Number</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Allotment?.Property?.PlotNumber</dd>
+
+                <dt class="col-sm-4 col-md-3">Street / Block</dt>
+                <dd class="col-sm-8 col-md-9">@Model.Allotment?.Property?.Street, Block @Model.Allotment?.Property?.Block</dd>
+
+                <dt class="col-sm-4 col-md-3">Possession Date</dt>
+                <dd class="col-sm-8 col-md-9">@Model.PossessionDate.ToString("dd MMM yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+</div>

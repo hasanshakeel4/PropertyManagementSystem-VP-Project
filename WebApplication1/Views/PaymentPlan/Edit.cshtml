@@ -1,0 +1,113 @@
+﻿@model WebApplication1.Models.PaymentSchedule
+@{
+    ViewData["Title"] = "Edit Payment Schedule";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+}
+
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-4" style="color: #0f172a; font-weight: 700;">Edit Payment Schedule</h4>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Project</label>
+                    <select asp-for="ProjectId" class="form-control form-control-sm" id="projectSelect">
+                        <option value="">-- Select Project --</option>
+                        @foreach (var project in ViewBag.Projects)
+                        {
+                                    <option value="@project.Id">@project.ProjectName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ProjectId" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Sub Project</label>
+                    <select asp-for="SubProjectId" class="form-control form-control-sm" id="subProjectSelect">
+                        @foreach (var sp in ViewBag.SubProjects)
+                        {
+                                    <option value="@sp.Id">@sp.SubProjectName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SubProjectId" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label class="form-label fw-semibold">Size</label>
+                    <select asp-for="Size" class="form-control form-control-sm">
+                        <option value="">-- Select Size --</option>
+                        <option value="5 Marla">5 Marla</option>
+                        <option value="10 Marla">10 Marla</option>
+                        <option value="1 Kanal">1 Kanal</option>
+                        <option value="2 Kanal">2 Kanal</option>
+                    </select>
+                    <span asp-validation-for="Size" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label asp-for="ScheduleName" class="form-label fw-semibold"></label>
+                    <input asp-for="ScheduleName" class="form-control" />
+                    <span asp-validation-for="ScheduleName" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label asp-for="Amount" class="form-label fw-semibold"></label>
+                    <input asp-for="Amount" class="form-control" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label asp-for="DueDate" class="form-label fw-semibold"></label>
+                    <input asp-for="DueDate" type="date" class="form-control" value="@Model.DueDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-12 col-sm-6">
+                    <label asp-for="ValidDate" class="form-label fw-semibold"></label>
+                    <input asp-for="ValidDate" type="date" class="form-control" value="@Model.ValidDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="ValidDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">Save Changes</button>
+                <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            document.getElementById('projectSelect').addEventListener('change', function () {
+                var projectId = this.value;
+                var subSelect = document.getElementById('subProjectSelect');
+
+                subSelect.innerHTML = '<option value="">Loading...</option>';
+
+                if (!projectId) {
+                    subSelect.innerHTML = '<option value="">-- Select Project first --</option>';
+                    return;
+                }
+
+                fetch('/SubProject/GetByProject?projectId=' + projectId)
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data.length) {
+                            subSelect.innerHTML = '<option value="">No sub projects for this project</option>';
+                            return;
+                        }
+                        var html = '<option value="">-- Select Sub Project --</option>';
+                        data.forEach(function (sp) {
+                            html += '<option value="' + sp.id + '">' + sp.subProjectName + '</option>';
+                        });
+                        subSelect.innerHTML = html;
+                    });
+            });
+        </script>
+}

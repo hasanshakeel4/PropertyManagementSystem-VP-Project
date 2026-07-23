@@ -13,6 +13,20 @@
             </a>
         </div>
 
+        @if (TempData["SubProjectError"] != null)
+        {
+        <div class="alert alert-danger border-0" style="border-radius:10px;">
+                @TempData["SubProjectError"]
+        </div>
+        }
+
+        @if (TempData["SubProjectMessage"] != null)
+        {
+        <div class="alert alert-success border-0" style="border-radius:10px;">
+                @TempData["SubProjectMessage"]
+        </div>
+        }
+
         @if (!Model.Any())
         {
                 <p class="text-muted mb-0">No Sub Projects found. <a asp-controller="SubProject" asp-action="Create">Add your first sub project</a>.</p>

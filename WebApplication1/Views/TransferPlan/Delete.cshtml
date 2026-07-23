@@ -1,0 +1,49 @@
+﻿@model WebApplication1.Models.TransferPaymentPlan
+@{
+    ViewData["Title"] = "Delete Transfer Type";
+    Layout = "~/Views/Shared/DashboardLayout.cshtml";
+    bool hasTransfers = (bool)(ViewBag.HasTransfers ?? false);
+}
+<div class="card border-0 shadow-sm" style="border-radius: 12px;">
+    <div class="card-body p-4">
+        <h4 class="mb-2" style="color: #0f172a; font-weight: 700;">Delete Transfer Type</h4>
+
+        @if (hasTransfers)
+        {
+            <div class="alert alert-warning border-0" style="border-radius: 10px;">
+                <strong>Warning:</strong> One or more transfers already reference this transfer type.
+                Deleting it isn't allowed until those transfer records are removed first.
+            </div>
+        }
+        else
+        {
+            <p class="text-danger mb-4">Are you sure you want to delete this transfer type? This action cannot be undone.</p>
+        }
+
+        <div class="card bg-light border-0 mb-4">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Transfer Type</dt>
+                    <dd class="col-sm-8">@Model.TransferType</dd>
+                    <dt class="col-sm-4">Fee</dt>
+                    <dd class="col-sm-8">PKR @Model.Fee.ToString("N0")</dd>
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (!hasTransfers)
+            {
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger px-4" style="border-radius: 10px;">Delete</button>
+                </form>
+            }
+            <a asp-action="List" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">
+                @(hasTransfers ? "Back to List" : "Cancel")
+            </a>
+        </div>
+    </div>
+</div>
